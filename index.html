@@ -4,1261 +4,537 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Martin Trenkov</title>
-    <link rel="stylesheet" href="assets/css/variables.css">
-    <link rel="stylesheet" href="assets/css/base.css">
-    <link rel="stylesheet" href="assets/css/header.css">
-    <link rel="stylesheet" href="assets/css/sections.css">
-    <link rel="stylesheet" href="assets/css/animations.css">
-    <style>
-
-        :root {
-            --bg-primary: #0a0a0a;
-            --bg-secondary: #1a1a1a;
-            --text-primary: #ffffff;
-            --text-secondary: #a0a0a0;
-            --accent: #00ff88;
-            --accent-dim: rgba(0, 255, 136, 0.1);
-            --border: #333333;
-            --font-mono: 'JetBrains Mono', 'Fira Code', 'Cascadia Code', 'SF Mono', 'Monaco', 'Inconsolata', 'Roboto Mono', 'Consolas', monospace;
-        }
-
-        body {
-            font-family: var(--font-mono);
-            background: var(--bg-primary);
-            color: var(--text-primary);
-            line-height: 1.6;
-            font-size: 14px;
-            overflow-x: hidden;
-            cursor: none;
-        }
-
-        /* Custom Cursor */
-        .cursor {
-            position: fixed;
-            width: 20px;
-            height: 20px;
-            background: var(--accent);
-            border-radius: 50%;
-            pointer-events: none;
-            z-index: 9999;
-            transition: transform 0.1s ease;
-            mix-blend-mode: difference;
-        }
-
-        .cursor-trail {
-            position: fixed;
-            width: 4px;
-            height: 4px;
-            background: var(--accent);
-            border-radius: 50%;
-            pointer-events: none;
-            z-index: 9998;
-            opacity: 0.7;
-        }
-
-        /* Matrix Rain Background */
-        .matrix-bg {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            pointer-events: none;
-            z-index: 1;
-            opacity: 0.1;
-        }
-
-        /* Floating Particles */
-        .particles {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            pointer-events: none;
-            z-index: 2;
-        }
-
-        .particle {
-            position: absolute;
-            width: 2px;
-            height: 2px;
-            background: var(--accent);
-            border-radius: 50%;
-            animation: float 6s infinite ease-in-out;
-        }
-
-        @keyframes float {
-            0%, 100% { transform: translateY(0px) rotate(0deg); opacity: 1; }
-            50% { transform: translateY(-20px) rotate(180deg); opacity: 0.5; }
-        }
-
-        .container {
-            max-width: 1200px;
-            margin: 0 auto;
-            padding: 0 2rem;
-            position: relative;
-            z-index: 10;
-        }
-
-        /* Header */
-        .header {
-            padding: 2rem 0;
-            border-bottom: 1px solid var(--border);
-            position: sticky;
-            top: 0;
-            background: rgba(10, 10, 10, 0.95);
-            backdrop-filter: blur(10px);
-            z-index: 100;
-        }
-
-        .nav {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-        }
-
-        .logo {
-            font-size: 1.2rem;
-            font-weight: 600;
-            color: var(--accent);
-            position: relative;
-            overflow: hidden;
-        }
-
-        .logo::after {
-            content: '_';
-            animation: blink 1s infinite;
-        }
-
-        @keyframes blink {
-            0%, 50% { opacity: 1; }
-            51%, 100% { opacity: 0; }
-        }
-
-        .nav-links {
-            display: flex;
-            gap: 2rem;
-            list-style: none;
-        }
-
-        .nav-links a {
-            color: var(--text-secondary);
-            text-decoration: none;
-            transition: all 0.3s ease;
-            position: relative;
-            padding: 0.5rem 1rem;
-            border: 1px solid transparent;
-        }
-
-        .nav-links a:hover {
-            color: var(--accent);
-            border-color: var(--accent);
-            box-shadow: 0 0 20px rgba(0, 255, 136, 0.3);
-            text-shadow: 0 0 10px var(--accent);
-        }
-
-        /* Hero Section */
-        .hero {
-            min-height: 100vh;
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-            align-items: center;
-            text-align: center;
-            position: relative;
-            padding: 2rem;
-        }
-
-        .hero-content {
-            max-width: 1000px;
-            margin: 0 auto;
-        }
-
-        .hero-greeting {
-            font-size: clamp(2.5rem, 8vw, 5rem);
-            font-weight: bold;
-            margin-bottom: 1.5rem;
-            background: linear-gradient(45deg, var(--accent), #80ffbb);
-            -webkit-background-clip: text;
-            background-clip: text;
-            color: transparent;
-            animation: fadeInUp 1s ease-out;
-        }
-
-        .hero-subtitle {
-            font-size: clamp(1.2rem, 4vw, 2rem);
-            color: var(--text-secondary);
-            margin-bottom: 2rem;
-            animation: fadeInUp 1s ease-out 0.3s backwards;
-        }
-
-        @keyframes fadeInUp {
-            from {
-                opacity: 0;
-                transform: translateY(20px);
-            }
-            to {
-                opacity: 1;
-                transform: translateY(0);
-            }
-        }
-        }
-
-        .terminal-line {
-            margin-bottom: 0.5rem;
-            opacity: 0;
-            animation: terminalFadeIn 0.5s ease forwards;
-        }
-
-        .terminal-line:nth-child(1) { animation-delay: 0.5s; }
-        .terminal-line:nth-child(2) { animation-delay: 1s; }
-        .terminal-line:nth-child(3) { animation-delay: 1.5s; }
-        .terminal-line:nth-child(4) { animation-delay: 2s; }
-        .terminal-line:nth-child(5) { animation-delay: 2.5s; }
-
-        @keyframes terminalFadeIn {
-            to { opacity: 1; }
-        }
-
-        .prompt {
-            color: var(--accent);
-        }
-
-        .command {
-            color: #ff79c6;
-        }
-
-        .output {
-            color: var(--text-secondary);
-        }
-
-        .typing-cursor {
-            background: var(--accent);
-            animation: blink 1s infinite;
-        }
-
-        /* Interactive Terminal Game */
-        .mini-terminal {
-            background: var(--bg-secondary);
-            border: 1px solid var(--border);
-            border-radius: 8px;
-            padding: 1rem;
-            margin: 2rem 0;
-            max-width: 600px;
-        }
-
-        .terminal-input {
-            background: transparent;
-            border: none;
-            color: var(--text-primary);
-            font-family: var(--font-mono);
-            font-size: 0.9rem;
-            outline: none;
-            width: 100%;
-        }
-
-        .game-output {
-            margin-bottom: 1rem;
-            min-height: 100px;
-            font-size: 0.8rem;
-        }
-
-        /* Glitch Effect */
-        .glitch {
-            position: relative;
-            display: inline-block;
-        }
-
-        .glitch:hover::before,
-        .glitch:hover::after {
-            content: attr(data-text);
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-        }
-
-        .glitch:hover::before {
-            animation: glitch 0.3s infinite;
-            color: #ff0000;
-            z-index: -1;
-        }
-
-        .glitch:hover::after {
-            animation: glitch 0.3s infinite reverse;
-            color: #00ffff;
-            z-index: -2;
-        }
-
-        @keyframes glitch {
-            0% { transform: translate(0); }
-            20% { transform: translate(-2px, 2px); }
-            40% { transform: translate(-2px, -2px); }
-            60% { transform: translate(2px, 2px); }
-            80% { transform: translate(2px, -2px); }
-            100% { transform: translate(0); }
-        }
-
-        /* 3D Floating Cards */
-        .hero-name {
-            font-size: clamp(2rem, 8vw, 4rem);
-            font-weight: 700;
-            margin-bottom: 1rem;
-            opacity: 0;
-            animation: fadeInUp 0.8s ease 0.2s forwards;
-            perspective: 1000px;
-            transform-style: preserve-3d;
-        }
-
-        .hero-title {
-            font-size: clamp(1.2rem, 4vw, 1.8rem);
-            color: var(--accent);
-            margin-bottom: 2rem;
-            opacity: 0;
-            animation: fadeInUp 0.8s ease 0.4s forwards;
-        }
-
-        /* Sections */
-        .section {
-            padding: 4rem 0;
-            border-bottom: 1px solid var(--border);
-            position: relative;
-        }
-
-        .section:last-child {
-            border-bottom: none;
-        }
-
-        .section-title {
-            font-size: clamp(1.5rem, 4vw, 2rem);
-            margin-bottom: 2rem;
-            color: var(--accent);
-            display: flex;
-            align-items: center;
-            gap: 1rem;
-        }
-
-        .section-title::before {
-            content: '>';
-            color: var(--text-secondary);
-            animation: pulse 2s infinite;
-        }
-
-        @keyframes pulse {
-            0%, 100% { opacity: 1; }
-            50% { opacity: 0.5; }
-        }
-
-        /* Interactive Code Blocks */
-        .code-block {
-            background: var(--bg-secondary);
-            border: 1px solid var(--border);
-            border-radius: 8px;
-            padding: 1.5rem;
-            margin: 1rem 0;
-            position: relative;
-            overflow: hidden;
-            transition: all 0.3s ease;
-        }
-
-        .code-block:hover {
-            transform: translateY(-5px);
-            box-shadow: 0 10px 30px rgba(0, 255, 136, 0.2);
-            border-color: var(--accent);
-        }
-
-        .code-block::before {
-            content: '';
-            position: absolute;
-            top: 0;
-            left: -100%;
-            width: 100%;
-            height: 100%;
-            background: linear-gradient(90deg, transparent, rgba(0, 255, 136, 0.1), transparent);
-            transition: left 0.5s ease;
-        }
-
-        .code-block:hover::before {
-            left: 100%;
-        }
-
-        /* Experience Cards with 3D effect */
-        .experience-grid {
-            display: grid;
-            gap: 2rem;
-        }
-
-        .experience-card {
-            background: var(--bg-secondary);
-            border: 1px solid var(--border);
-            border-radius: 8px;
-            padding: 2rem;
-            transition: all 0.3s ease;
-            position: relative;
-            overflow: hidden;
-            transform-style: preserve-3d;
-        }
-
-        .experience-card:hover {
-            transform: rotateX(5deg) rotateY(5deg) translateZ(20px);
-            box-shadow: 
-                0 20px 40px rgba(0, 255, 136, 0.1),
-                0 0 0 1px var(--accent);
-        }
-
-        .experience-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: flex-start;
-            margin-bottom: 1rem;
-            flex-wrap: wrap;
-            gap: 1rem;
-        }
-
-        .company-name {
-            font-size: 1.4rem;
-            font-weight: 600;
-            color: var(--text-primary);
-        }
-
-        .date-range {
-            color: var(--text-secondary);
-            font-size: 0.9rem;
-            background: var(--accent-dim);
-            padding: 0.3rem 0.8rem;
-            border-radius: 4px;
-            border: 1px solid var(--accent);
-            animation: glow 2s infinite alternate;
-        }
-
-        @keyframes glow {
-            from { box-shadow: 0 0 5px var(--accent); }
-            to { box-shadow: 0 0 20px var(--accent); }
-        }
-
-        .role {
-            color: var(--accent);
-            font-size: 1rem;
-            margin-bottom: 1rem;
-            font-weight: 500;
-        }
-
-        .description {
-            color: var(--text-secondary);
-            line-height: 1.7;
-        }
-
-        /* Skills with Progress Bars */
-        .skills-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-            gap: 2rem;
-        }
-
-        .skill-category {
-            background: var(--bg-secondary);
-            border: 1px solid var(--border);
-            border-radius: 8px;
-            padding: 1.5rem;
-            position: relative;
-            overflow: hidden;
-        }
-
-        .skill-category::after {
-            content: '';
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 2px;
-            background: var(--accent);
-            transform: scaleX(0);
-            transition: transform 0.5s ease;
-        }
-
-        .skill-category:hover::after {
-            transform: scaleX(1);
-        }
-
-        .skill-category h3 {
-            color: var(--accent);
-            margin-bottom: 1rem;
-            font-size: 1.1rem;
-        }
-
-        .skill-list {
-            color: var(--text-secondary);
-            line-height: 1.7;
-        }
-
-        /* Projects with Hover Effects */
-        .projects-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-            gap: 2rem;
-        }
-
-        .project-card {
-            background: var(--bg-secondary);
-            border: 1px solid var(--border);
-            border-radius: 8px;
-            padding: 2rem;
-            transition: all 0.3s ease;
-            position: relative;
-            overflow: hidden;
-        }
-
-        .project-card::before {
-            content: '';
-            position: absolute;
-            top: -50%;
-            left: -50%;
-            width: 200%;
-            height: 200%;
-            background: conic-gradient(transparent, var(--accent), transparent 30%);
-            animation: rotate 4s linear infinite;
-            opacity: 0;
-            transition: opacity 0.3s ease;
-        }
-
-        .project-card:hover::before {
-            opacity: 0.1;
-        }
-
-        @keyframes rotate {
-            100% { transform: rotate(360deg); }
-        }
-
-        .project-card:hover {
-            transform: translateY(-10px);
-            box-shadow: 0 20px 40px rgba(0, 255, 136, 0.2);
-        }
-
-        .project-title {
-            font-size: 1.2rem;
-            font-weight: 600;
-            margin-bottom: 0.5rem;
-            position: relative;
-            z-index: 1;
-        }
-
-        .project-title a {
-            color: var(--text-primary);
-            text-decoration: none;
-            transition: color 0.3s ease;
-        }
-
-        .project-title a:hover {
-            color: var(--accent);
-            text-shadow: 0 0 10px var(--accent);
-        }
-
-        .project-description {
-            color: var(--text-secondary);
-            margin-bottom: 1rem;
-            line-height: 1.6;
-            position: relative;
-            z-index: 1;
-        }
-
-        .project-link {
-            display: inline-flex;
-            align-items: center;
-            gap: 0.5rem;
-            color: var(--accent);
-            text-decoration: none;
-            font-size: 0.9rem;
-            transition: all 0.3s ease;
-            position: relative;
-            z-index: 1;
-        }
-
-        .project-link:hover {
-            transform: translateX(5px);
-        }
-
-        /* Contact */
-        .contact-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-            gap: 2rem;
-        }
-
-        .contact-item {
-            background: var(--bg-secondary);
-            border: 1px solid var(--border);
-            border-radius: 8px;
-            padding: 1.5rem;
-            text-align: center;
-            transition: all 0.3s ease;
-            position: relative;
-            overflow: hidden;
-        }
-
-        .contact-item::before {
-            content: '';
-            position: absolute;
-            top: 50%;
-            left: 50%;
-            width: 0;
-            height: 0;
-            background: radial-gradient(circle, var(--accent-dim), transparent);
-            transition: all 0.5s ease;
-            transform: translate(-50%, -50%);
-        }
-
-        .contact-item:hover::before {
-            width: 300px;
-            height: 300px;
-        }
-
-        .contact-item:hover {
-            border-color: var(--accent);
-            transform: scale(1.05);
-        }
-
-        .contact-item a {
-            color: var(--text-primary);
-            text-decoration: none;
-            display: block;
-            position: relative;
-            z-index: 1;
-        }
-
-        .contact-item:hover a {
-            color: var(--accent);
-        }
-
-        .contact-label {
-            font-size: 0.9rem;
-            color: var(--text-secondary);
-            margin-bottom: 0.5rem;
-        }
-
-        .contact-value {
-            font-weight: 500;
-        }
-
-        /* Footer */
-        .footer {
-            padding: 2rem 0;
-            text-align: center;
-            color: var(--text-secondary);
-            border-top: 1px solid var(--border);
-        }
-
-        .footer-ascii {
-            font-size: 0.8rem;
-            line-height: 1.2;
-            margin-bottom: 1rem;
-            color: var(--accent);
-            animation: pulse 3s infinite;
-        }
-
-        /* Animations */
-        @keyframes fadeInUp {
-            from {
-                opacity: 0;
-                transform: translateY(30px);
-            }
-            to {
-                opacity: 1;
-                transform: translateY(0);
-            }
-        }
-
-        /* Mobile Navigation */
-        .mobile-menu-button {
-            display: none;
-            background: none;
-            border: none;
-            color: var(--text-primary);
-            font-size: 1.5rem;
-            cursor: pointer;
-        }
-
-        /* Responsive Design */
-        @media (max-width: 768px) {
-            body {
-                cursor: auto;
-            }
-            
-            .cursor, .cursor-trail {
-                display: none;
-            }
-
-            .container {
-                padding: 0 1rem;
-            }
-
-            .nav-links {
-                display: none;
-                position: absolute;
-                top: 100%;
-                left: 0;
-                right: 0;
-                background: var(--bg-primary);
-                border: 1px solid var(--border);
-                border-top: none;
-                flex-direction: column;
-                padding: 1rem;
-                gap: 1rem;
-            }
-
-            .nav-links.active {
-                display: flex;
-            }
-
-            .mobile-menu-button {
-                display: block;
-            }
-
-            .section {
-                padding: 3rem 0;
-            }
-
-            .hero {
-                padding: 3rem 0;
-            }
-
-            .experience-header {
-                flex-direction: column;
-                align-items: flex-start;
-            }
-
-            .projects-grid {
-                grid-template-columns: 1fr;
-            }
-
-            .skills-grid {
-                grid-template-columns: 1fr;
-            }
-
-            .contact-grid {
-                grid-template-columns: 1fr;
-            }
-
-            .experience-card:hover {
-                transform: translateY(-5px);
-            }
-        }
-
-        /* Smooth Scrolling */
-        html {
-            scroll-behavior: smooth;
-        }
-
-        /* Custom Scrollbar */
-        ::-webkit-scrollbar {
-            width: 8px;
-        }
-
-        ::-webkit-scrollbar-track {
-            background: var(--bg-primary);
-        }
-
-        ::-webkit-scrollbar-thumb {
-            background: var(--border);
-            border-radius: 4px;
-        }
-
-        ::-webkit-scrollbar-thumb:hover {
-            background: var(--accent);
-        }
-
-    </style>
+    <meta name="description" content="Martin Trenkov, Linux Engineer at Hiyv in Sofia, Bulgaria. Linux, infrastructure automation, DevOps and cloud.">
+    <meta name="theme-color" content="#0e100f">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="Martin Trenkov">
+    <meta property="og:description" content="Linux Engineer at Hiyv. Linux, infrastructure automation, DevOps and cloud.">
+    <meta property="og:url" content="https://www.martintrenkov.com/">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%2300ff88'/%3E%3Cstop offset='1' stop-color='%2300d1b2'/%3E%3C/linearGradient%3E%3C/defs%3E%3Ccircle cx='16' cy='16' r='16' fill='url(%23g)'/%3E%3Cpath d='M10 12l4.5 4-4.5 4M17 20.5h5.5' fill='none' stroke='%230e100f' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+
+    <script>
+        // Hides the hero until GSAP plays its intro (motion only).
+        // If GSAP never starts (blocked CDN, error), everything is shown again after 4s.
+        (function () {
+            var root = document.documentElement;
+            if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+            root.classList.add('js-anim');
+            setTimeout(function () {
+                if (!window.__animReady) root.classList.remove('js-anim');
+            }, 4000);
+        })();
+    </script>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@100..900&family=Geist+Mono:wght@100..900&display=swap">
+    <link rel="stylesheet" href="assets/css/style.css">
 </head>
 <body>
-    <!-- Custom Cursor -->
-    <div class="cursor"></div>
-    
-    <!-- Matrix Background -->
-    <canvas class="matrix-bg" id="matrixCanvas"></canvas>
-    
-    <!-- Floating Particles -->
-    <div class="particles" id="particles"></div>
+    <a class="skip-link" href="#main">Skip to content</a>
 
-    <!-- Header -->
-    <header class="header">
-        <div class="container">
-            <nav class="nav">
-                <div class="logo">~/martin-trenkov</div>
-                <button class="mobile-menu-button" onclick="toggleMobileMenu()">☰</button>
-                <ul class="nav-links" id="navLinks">
-                    <li><a href="#about">about</a></li>
-                    <li><a href="#experience">experience</a></li>
-                    <li><a href="#skills">skills</a></li>
-                    <li><a href="#projects">projects</a></li>
-                    <li><a href="#terminal">terminal</a></li>
-                    <li><a href="#contact">contact</a></li>
-                </ul>
-            </nav>
-        </div>
+    <!-- ===== fixed layers (outside the smooth-scroll wrapper) ===== -->
+
+    <div class="grain" aria-hidden="true"></div>
+
+    <!-- Wave overlay: used by the menu and section transitions (assets/js/overlay.js) -->
+    <svg class="shape-overlays" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+        <defs>
+            <linearGradient id="gradient1" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" stop-color="#00ff88"/>
+                <stop offset="100%" stop-color="#00d1b2"/>
+            </linearGradient>
+            <linearGradient id="gradient2" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" stop-color="#b9ffda"/>
+                <stop offset="100%" stop-color="#00ff88"/>
+            </linearGradient>
+        </defs>
+        <path class="shape-overlays__path" fill="url(#gradient2)" d=""></path>
+        <path class="shape-overlays__path" fill="url(#gradient1)" d=""></path>
+    </svg>
+
+    <header class="header" data-hero>
+        <a href="#top" class="logo" aria-label="Martin Trenkov, back to top">
+            <span class="logo-text">Martin Trenkov<span class="logo-c">©</span></span>
+        </a>
+
+        <button class="menu-btn mono" type="button" aria-expanded="false" aria-controls="menu">
+            <span class="menu-btn-text" aria-hidden="true"><span>Menu</span><span>Close</span></span>
+            <span class="menu-btn-icon" aria-hidden="true"><i></i><i></i></span>
+            <span class="sr-only">Toggle menu</span>
+        </button>
     </header>
 
-    <!-- Hero Section -->
-    <section class="hero">
-        <div class="hero-content">
-            <h1 class="hero-greeting">Hello, I'm Martin Trenkov</h1>
-            <p class="hero-subtitle">Software Engineer at IBM</p>
-        </div>
-    </section>
+    <div class="menu" id="menu" aria-hidden="true">
+        <div class="menu-inner">
+            <nav class="menu-nav" aria-label="Main">
+                <a class="menu-link" href="#about"><span class="menu-idx">01</span><span class="menu-link-mask"><span class="menu-link-inner roll">About</span></span></a>
+                <a class="menu-link" href="#experience"><span class="menu-idx">02</span><span class="menu-link-mask"><span class="menu-link-inner roll">Experience</span></span></a>
+                <a class="menu-link" href="#skills"><span class="menu-idx">03</span><span class="menu-link-mask"><span class="menu-link-inner roll">Stack</span></span></a>
+                <a class="menu-link" href="#contact"><span class="menu-idx">04</span><span class="menu-link-mask"><span class="menu-link-inner roll">Contact</span></span></a>
+            </nav>
 
-    <!-- About Section -->
-    <section class="section" id="about">
-        <div class="container">
-            <h2 class="section-title">about_me</h2>
-            <div class="code-block">
-                <div class="description">
-                    I'm a Computer Science student at the New Bulgarian University with a unique background that blends 
-                    technical expertise with creative vision. My journey started in graphic design and photography at the 
-                    National High School of Polygraphy and Photography, which gave me a strong foundation in visual 
-                    communication and attention to detail. This creative background now enhances my approach to software 
-                    development, allowing me to create solutions that are not only functional but also user-friendly and 
-                    aesthetically pleasing.
+            <div class="menu-aside">
+                <div data-menu-fade>
+                    <p class="menu-label">Say hello</p>
+                    <a href="mailto:martintrenkov@protonmail.com" class="roll">martintrenkov@protonmail.com</a>
+                </div>
+                <div data-menu-fade>
+                    <p class="menu-label">Elsewhere</p>
+                    <a href="https://www.linkedin.com/in/martin-trenkov/" target="_blank" rel="noopener" class="roll">LinkedIn</a>
+                    <a href="https://github.com/Marto19" target="_blank" rel="noopener" class="roll">GitHub</a>
+                    <a href="https://independent.academia.edu/Trenkov" target="_blank" rel="noopener" class="roll">Academia</a>
+                    <a href="CV-CS.pdf" download class="roll">Download CV</a>
                 </div>
             </div>
         </div>
-    </section>
+    </div>
 
-    <!-- Experience Section -->
-    <section class="section" id="experience">
-        <div class="container">
-            <h2 class="section-title">experience</h2>
-            <div class="experience-grid">
-                <div class="experience-card">
-                    <div class="experience-header">
-                        <div class="company-name">IBM</div>
-                        <div class="date-range">Jan 2025 - Present</div>
+
+    <!-- ===== smooth-scrolling content ===== -->
+    <div id="smooth-wrapper">
+        <div id="smooth-content">
+            <main id="main">
+
+                <!-- Hero -->
+                <section class="hero" id="top">
+                    <div class="hero-glow" aria-hidden="true">
+                        <div class="hero-blob" data-speed="0.6">
+                            <div class="hero-blob-inner">
+                                <span class="blob blob-1"></span>
+                                <span class="blob blob-2"></span>
+                                <span class="blob blob-3"></span>
+                            </div>
+                        </div>
                     </div>
-                    <div class="role">Software Engineer</div>
-                    <div class="description">
-                        Currently working as a Software Engineer at IBM, leveraging my previous internship experience 
-                        to contribute to enterprise-level software solutions. Building upon my expertise in IBM ESS, 
-                        system administration, and automation to develop robust software applications and optimize 
-                        existing systems.
+
+                    <div class="container hero-inner">
+                        <h1 class="hero-title" aria-label="Martin Trenkov">
+                            <span class="hero-line hero-line--sans"><span class="hero-word hero-word--sans" data-hero>Martin</span></span>
+                            <span class="hero-line hero-line--mono"><span class="hero-word hero-word--mono" data-hero>Trenkov</span></span>
+                        </h1>
+
+                        <div class="hero-bottom">
+                            <p class="hero-lead" data-hero>
+                                I build, automate and run <em>infrastructure</em>: servers, clusters and private cloud for international customers.
+                            </p>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Marquee band -->
+                <section class="band" aria-label="Technologies I work with">
+                    <div class="marquee" data-dir="left" data-speed-pct="2.8">
+                        <div class="marquee-track">
+                            <div class="marquee-group">
+                                <span class="marquee-item">Linux</span><span class="marquee-star">✦</span>
+                                <span class="marquee-item"><em>Automation</em></span><span class="marquee-star">✦</span>
+                                <span class="marquee-item">Ansible</span><span class="marquee-star">✦</span>
+                                <span class="marquee-item"><em>Cloud</em></span><span class="marquee-star">✦</span>
+                                <span class="marquee-item">Terraform</span><span class="marquee-star">✦</span>
+                                <span class="marquee-item"><em>Kubernetes</em></span><span class="marquee-star">✦</span>
+                                <span class="marquee-item">HAProxy</span><span class="marquee-star">✦</span>
+                                <span class="marquee-item"><em>Observability</em></span><span class="marquee-star">✦</span>
+                            </div>
+                            <div class="marquee-group" aria-hidden="true">
+                                <span class="marquee-item">Linux</span><span class="marquee-star">✦</span>
+                                <span class="marquee-item"><em>Automation</em></span><span class="marquee-star">✦</span>
+                                <span class="marquee-item">Ansible</span><span class="marquee-star">✦</span>
+                                <span class="marquee-item"><em>Cloud</em></span><span class="marquee-star">✦</span>
+                                <span class="marquee-item">Terraform</span><span class="marquee-star">✦</span>
+                                <span class="marquee-item"><em>Kubernetes</em></span><span class="marquee-star">✦</span>
+                                <span class="marquee-item">HAProxy</span><span class="marquee-star">✦</span>
+                                <span class="marquee-item"><em>Observability</em></span><span class="marquee-star">✦</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="marquee" data-dir="right" data-speed-pct="2.8">
+                        <div class="marquee-track">
+                            <div class="marquee-group">
+                                <span class="marquee-item">OpenNebula</span><span class="marquee-star">✦</span>
+                                <span class="marquee-item"><em>OpenShift</em></span><span class="marquee-star">✦</span>
+                                <span class="marquee-item">AWS</span><span class="marquee-star">✦</span>
+                                <span class="marquee-item"><em>Azure</em></span><span class="marquee-star">✦</span>
+                                <span class="marquee-item">GitLab CI</span><span class="marquee-star">✦</span>
+                                <span class="marquee-item"><em>Graylog</em></span><span class="marquee-star">✦</span>
+                                <span class="marquee-item">Teleport</span><span class="marquee-star">✦</span>
+                                <span class="marquee-item"><em>Bash</em></span><span class="marquee-star">✦</span>
+                            </div>
+                            <div class="marquee-group" aria-hidden="true">
+                                <span class="marquee-item">OpenNebula</span><span class="marquee-star">✦</span>
+                                <span class="marquee-item"><em>OpenShift</em></span><span class="marquee-star">✦</span>
+                                <span class="marquee-item">AWS</span><span class="marquee-star">✦</span>
+                                <span class="marquee-item"><em>Azure</em></span><span class="marquee-star">✦</span>
+                                <span class="marquee-item">GitLab CI</span><span class="marquee-star">✦</span>
+                                <span class="marquee-item"><em>Graylog</em></span><span class="marquee-star">✦</span>
+                                <span class="marquee-item">Teleport</span><span class="marquee-star">✦</span>
+                                <span class="marquee-item"><em>Bash</em></span><span class="marquee-star">✦</span>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- About -->
+                <section class="section" id="about">
+                    <div class="container">
+                        <p class="about-statement">
+                            I'm a Computer Science student at the New Bulgarian University with a unique background that
+                            blends <em>technical expertise</em> with <em>creative vision.</em>
+                        </p>
+
+                        <div class="about-grid">
+                            <dl class="facts" data-reveal>
+                                <div><dt class="mono">Based in</dt><dd>Sofia, Bulgaria</dd></div>
+                                <div><dt class="mono">Currently</dt><dd>Linux Engineer @ Hiyv</dd></div>
+                                <div><dt class="mono">Previously</dt><dd>DevOps &amp; Software Engineer @ IBM</dd></div>
+                                <div><dt class="mono">Education</dt><dd>Computer Science, New Bulgarian University</dd></div>
+                                <div><dt class="mono">Background</dt><dd>Graphic design &amp; photography</dd></div>
+                            </dl>
+                            <p class="about-body" data-reveal>
+                                My journey started in graphic design and photography at the National High School of Polygraphy
+                                and Photography, which gave me a strong foundation in visual communication and attention to
+                                detail. This creative background now enhances my approach to software development, allowing me
+                                to create solutions that are not only functional but also user-friendly and aesthetically pleasing.
+                            </p>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Experience -->
+                <section class="section" id="experience">
+                    <div class="container">
+                        <div class="s-head">
+                            <h2 class="s-title" data-split>Where I've <em>worked</em></h2>
+                        </div>
+
+                        <ol class="jobs">
+                            <li class="job experience-card" data-row>
+                                <span class="row-line" aria-hidden="true"></span>
+                                <span class="job-idx mono" data-row-part>05</span>
+                                <div class="job-main">
+                                    <h3 class="company-name"><span data-row-rise>Hiyv</span></h3>
+                                    <div class="role" data-row-part>Linux Engineer</div>
+                                </div>
+                                <div class="job-side" data-row-part>
+                                    <div class="date-range is-current mono">Nov 2026 – Present</div>
+                                    <p class="description">
+                                        Linux engineer in an infrastructure team running environments for international customers.
+                                        Building and delivering new server and clustered environments, including virtualization and
+                                        private cloud on OpenNebula, and managing their full lifecycle from configuration changes to
+                                        upgrades. Automating configuration and repetitive work with Ansible (AWX) and GitLab, handling
+                                        incidents, change requests and customer tickets including on-call support, and monitoring with
+                                        Thruk, Opsgenie and Graylog. Also fine-tuning configurations such as HAProxy load balancing,
+                                        managing secure infrastructure access with Teleport, and documenting customer environments so
+                                        knowledge stays with the team.
+                                    </p>
+                                </div>
+                            </li>
+
+                            <li class="job experience-card" data-row>
+                                <span class="row-line" aria-hidden="true"></span>
+                                <span class="job-idx mono" data-row-part>04</span>
+                                <div class="job-main">
+                                    <h3 class="company-name"><span data-row-rise>IBM</span></h3>
+                                    <div class="role" data-row-part>DevOps Engineer</div>
+                                </div>
+                                <div class="job-side" data-row-part>
+                                    <div class="date-range mono">May 2026 – Nov 2026</div>
+                                    <p class="description">
+                                        Part of the iWHI webMethods Cloud team, managing cloud infrastructure, improving system
+                                        availability and providing L3 support. Automated deployments and maintained infrastructure as
+                                        code with Terraform, OpenShift, AWS and Microsoft Azure, built and optimized CI/CD pipelines for
+                                        seamless software delivery, and collaborated across teams to keep cloud environments performant,
+                                        reliable and secure.
+                                    </p>
+                                </div>
+                            </li>
+
+                            <li class="job experience-card" data-row>
+                                <span class="row-line" aria-hidden="true"></span>
+                                <span class="job-idx mono" data-row-part>03</span>
+                                <div class="job-main">
+                                    <h3 class="company-name"><span data-row-rise>IBM</span></h3>
+                                    <div class="role" data-row-part>Software Engineer</div>
+                                </div>
+                                <div class="job-side" data-row-part>
+                                    <div class="date-range mono">Jan 2025 – Nov 2026</div>
+                                    <p class="description">
+                                        Built and delivered software solutions using both modern and proven technologies, working in
+                                        Agile teams to turn ideas into reliable, working products. Designed, coded and tested components
+                                        ready for integration, collaborated with stakeholders to understand and meet requirements,
+                                        debugged and resolved customer-reported issues, and helped improve CI/CD pipelines for smoother
+                                        delivery.
+                                    </p>
+                                </div>
+                            </li>
+
+                            <li class="job experience-card" data-row>
+                                <span class="row-line" aria-hidden="true"></span>
+                                <span class="job-idx mono" data-row-part>02</span>
+                                <div class="job-main">
+                                    <h3 class="company-name"><span data-row-rise>IBM</span></h3>
+                                    <div class="role" data-row-part>Server &amp; Storage (ESS) Intern</div>
+                                </div>
+                                <div class="job-side" data-row-part>
+                                    <div class="date-range mono">Jul 2024 – Dec 2024</div>
+                                    <p class="description">
+                                        Gained hands-on experience with enterprise server and storage solutions, focusing on the
+                                        administration, configuration and monitoring of IBM ESS systems. Learned the architecture and
+                                        management of large-scale storage like IBM Spectrum Scale, supported tasks involving networking,
+                                        ACLs, filesets, snapshots and GUI/CLI operations, and got exposure to advanced features like AFM,
+                                        CES and DST alongside hardware-level operations, performance monitoring and troubleshooting.
+                                    </p>
+                                </div>
+                            </li>
+
+                            <li class="job experience-card" data-row>
+                                <span class="row-line" aria-hidden="true"></span>
+                                <span class="job-idx mono" data-row-part>01</span>
+                                <div class="job-main">
+                                    <h3 class="company-name"><span data-row-rise>Scaleflex</span></h3>
+                                    <div class="role" data-row-part>Python Software Developer Intern</div>
+                                </div>
+                                <div class="job-side" data-row-part>
+                                    <div class="date-range mono">Jul 2023 – Sep 2023</div>
+                                    <p class="description">
+                                        Worked on an internal project aimed at facilitating the work of the quality assurance team.
+                                        Gained knowledge in the field of image processing as well as experience in Software as a
+                                        Service (SaaS).
+                                    </p>
+                                </div>
+                            </li>
+                        </ol>
+                    </div>
+                </section>
+
+                <!-- Stack -->
+                <section class="section" id="skills">
+                    <div class="stack-stage">
+                        <div class="container">
+                            <div class="s-head">
+                                <h2 class="s-title" data-split>The <em>stack</em></h2>
+                                <button class="deck-btn deck-all" type="button" aria-pressed="false">Flip all</button>
+                            </div>
+                        </div>
+
+                        <!-- Playing cards: front = category, back = technologies (assets/js/deck.js) -->
+                        <div class="deck">
+                            <article class="tcard" tabindex="0">
+                                <div class="tcard-tilt">
+                                    <div class="tcard-inner">
+                                        <div class="tcard-face tcard-front">
+                                            <p class="tcard-title" aria-hidden="true">Linux &amp; Infrastructure</p>
+                                            <div class="tcard-center" aria-hidden="true">
+                                                <span class="tcard-icon">$_</span>
+                                                <span class="tcard-num">01</span>
+                                                <span class="tcard-icon tcard-icon--flip">$_</span>
+                                            </div>
+                                            <p class="tcard-title tcard-title--flip" aria-hidden="true">Linux &amp; Infrastructure</p>
+                                            <span class="tcard-side tcard-side--l" aria-hidden="true">Infra</span>
+                                            <span class="tcard-side tcard-side--r" aria-hidden="true">Infra</span>
+                                        </div>
+                                        <div class="tcard-face tcard-back">
+                                            <h3 class="tcard-title">Linux &amp; Infrastructure</h3>
+                                            <ul class="tcard-list">
+                                                <li>Linux</li><li>RHEL</li><li>Server &amp; Cluster Admin</li><li>Virtualization</li><li>OpenNebula</li><li>HAProxy</li><li>Teleport</li>
+                                            </ul>
+                                            <p class="tcard-title tcard-title--flip" aria-hidden="true">07 skills</p>
+                                            <span class="tcard-side tcard-side--l" aria-hidden="true">Infra</span>
+                                            <span class="tcard-side tcard-side--r" aria-hidden="true">Infra</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </article>
+                            <article class="tcard" tabindex="0">
+                                <div class="tcard-tilt">
+                                    <div class="tcard-inner">
+                                        <div class="tcard-face tcard-front">
+                                            <p class="tcard-title" aria-hidden="true">Cloud &amp; DevOps</p>
+                                            <div class="tcard-center" aria-hidden="true">
+                                                <span class="tcard-icon">{∞}</span>
+                                                <span class="tcard-num">02</span>
+                                                <span class="tcard-icon tcard-icon--flip">{∞}</span>
+                                            </div>
+                                            <p class="tcard-title tcard-title--flip" aria-hidden="true">Cloud &amp; DevOps</p>
+                                            <span class="tcard-side tcard-side--l" aria-hidden="true">Cloud</span>
+                                            <span class="tcard-side tcard-side--r" aria-hidden="true">Cloud</span>
+                                        </div>
+                                        <div class="tcard-face tcard-back">
+                                            <h3 class="tcard-title">Cloud &amp; DevOps</h3>
+                                            <ul class="tcard-list">
+                                                <li>Ansible (AWX)</li><li>Terraform</li><li>Kubernetes</li><li>OpenShift</li><li>AWS</li><li>Microsoft Azure</li><li>GitLab</li><li>CI/CD</li><li>Docker</li>
+                                            </ul>
+                                            <p class="tcard-title tcard-title--flip" aria-hidden="true">09 skills</p>
+                                            <span class="tcard-side tcard-side--l" aria-hidden="true">Cloud</span>
+                                            <span class="tcard-side tcard-side--r" aria-hidden="true">Cloud</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </article>
+                            <article class="tcard" tabindex="0">
+                                <div class="tcard-tilt">
+                                    <div class="tcard-inner">
+                                        <div class="tcard-face tcard-front">
+                                            <p class="tcard-title" aria-hidden="true">Monitoring &amp; Ops</p>
+                                            <div class="tcard-center" aria-hidden="true">
+                                                <span class="tcard-icon">_/\_</span>
+                                                <span class="tcard-num">03</span>
+                                                <span class="tcard-icon tcard-icon--flip">_/\_</span>
+                                            </div>
+                                            <p class="tcard-title tcard-title--flip" aria-hidden="true">Monitoring &amp; Ops</p>
+                                            <span class="tcard-side tcard-side--l" aria-hidden="true">Ops</span>
+                                            <span class="tcard-side tcard-side--r" aria-hidden="true">Ops</span>
+                                        </div>
+                                        <div class="tcard-face tcard-back">
+                                            <h3 class="tcard-title">Monitoring &amp; Ops</h3>
+                                            <ul class="tcard-list">
+                                                <li>Thruk</li><li>Opsgenie</li><li>Graylog</li><li>Incident Management</li><li>On-call</li><li>L3 Support</li>
+                                            </ul>
+                                            <p class="tcard-title tcard-title--flip" aria-hidden="true">06 skills</p>
+                                            <span class="tcard-side tcard-side--l" aria-hidden="true">Ops</span>
+                                            <span class="tcard-side tcard-side--r" aria-hidden="true">Ops</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </article>
+                            <article class="tcard" tabindex="0">
+                                <div class="tcard-tilt">
+                                    <div class="tcard-inner">
+                                        <div class="tcard-face tcard-front">
+                                            <p class="tcard-title" aria-hidden="true">Storage &amp; Data</p>
+                                            <div class="tcard-center" aria-hidden="true">
+                                                <span class="tcard-icon">[≡]</span>
+                                                <span class="tcard-num">04</span>
+                                                <span class="tcard-icon tcard-icon--flip">[≡]</span>
+                                            </div>
+                                            <p class="tcard-title tcard-title--flip" aria-hidden="true">Storage &amp; Data</p>
+                                            <span class="tcard-side tcard-side--l" aria-hidden="true">Storage</span>
+                                            <span class="tcard-side tcard-side--r" aria-hidden="true">Storage</span>
+                                        </div>
+                                        <div class="tcard-face tcard-back">
+                                            <h3 class="tcard-title">Storage &amp; Data</h3>
+                                            <ul class="tcard-list">
+                                                <li>IBM ESS</li><li>Spectrum Scale (GPFS)</li><li>AFM</li><li>ACLs</li><li>Data Management</li>
+                                            </ul>
+                                            <p class="tcard-title tcard-title--flip" aria-hidden="true">05 skills</p>
+                                            <span class="tcard-side tcard-side--l" aria-hidden="true">Storage</span>
+                                            <span class="tcard-side tcard-side--r" aria-hidden="true">Storage</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </article>
+                            <article class="tcard" tabindex="0">
+                                <div class="tcard-tilt">
+                                    <div class="tcard-inner">
+                                        <div class="tcard-face tcard-front">
+                                            <p class="tcard-title" aria-hidden="true">Programming</p>
+                                            <div class="tcard-center" aria-hidden="true">
+                                                <span class="tcard-icon">&lt;/&gt;</span>
+                                                <span class="tcard-num">05</span>
+                                                <span class="tcard-icon tcard-icon--flip">&lt;/&gt;</span>
+                                            </div>
+                                            <p class="tcard-title tcard-title--flip" aria-hidden="true">Programming</p>
+                                            <span class="tcard-side tcard-side--l" aria-hidden="true">Code</span>
+                                            <span class="tcard-side tcard-side--r" aria-hidden="true">Code</span>
+                                        </div>
+                                        <div class="tcard-face tcard-back">
+                                            <h3 class="tcard-title">Programming</h3>
+                                            <ul class="tcard-list">
+                                                <li>Java</li><li>Python</li><li>C++</li><li>Bash</li><li>Git</li><li>Image Processing</li><li>SaaS</li>
+                                            </ul>
+                                            <p class="tcard-title tcard-title--flip" aria-hidden="true">07 skills</p>
+                                            <span class="tcard-side tcard-side--l" aria-hidden="true">Code</span>
+                                            <span class="tcard-side tcard-side--r" aria-hidden="true">Code</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </article>
+                            <article class="tcard" tabindex="0">
+                                <div class="tcard-tilt">
+                                    <div class="tcard-inner">
+                                        <div class="tcard-face tcard-front">
+                                            <p class="tcard-title" aria-hidden="true">Creative</p>
+                                            <div class="tcard-center" aria-hidden="true">
+                                                <span class="tcard-icon">✦</span>
+                                                <span class="tcard-num">06</span>
+                                                <span class="tcard-icon tcard-icon--flip">✦</span>
+                                            </div>
+                                            <p class="tcard-title tcard-title--flip" aria-hidden="true">Creative</p>
+                                            <span class="tcard-side tcard-side--l" aria-hidden="true">Creative</span>
+                                            <span class="tcard-side tcard-side--r" aria-hidden="true">Creative</span>
+                                        </div>
+                                        <div class="tcard-face tcard-back">
+                                            <h3 class="tcard-title">Creative</h3>
+                                            <ul class="tcard-list">
+                                                <li>Graphic Design</li><li>Photography</li><li>Visual Communication</li><li>UI/UX Principles</li>
+                                            </ul>
+                                            <p class="tcard-title tcard-title--flip" aria-hidden="true">04 skills</p>
+                                            <span class="tcard-side tcard-side--l" aria-hidden="true">Creative</span>
+                                            <span class="tcard-side tcard-side--r" aria-hidden="true">Creative</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </article>
+                        </div>
+
+                        <!-- carousel controls (shown once deck.js turns the deck into a carousel) -->
+                        <div class="deck-nav">
+                            <button class="deck-btn deck-prev" type="button" aria-label="Previous card">Prev</button>
+                            <button class="deck-btn deck-next" type="button" aria-label="Next card">Next</button>
+                            <span class="deck-count sr-only" aria-live="polite">01 / 06</span>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Contact -->
+                <section class="section contact" id="contact">
+                    <div class="contact-blob" aria-hidden="true" data-speed="0.8"></div>
+                    <div class="container">
+                        <h2 class="contact-title" data-split>Let's build something <em>reliable.</em></h2>
+
+                        <div class="contact-row">
+                            <a class="contact-mail" href="mailto:martintrenkov@protonmail.com">martintrenkov@protonmail.com</a>
+                        </div>
+
+                        <ul class="contact-links mono">
+                            <li><a href="https://www.linkedin.com/in/martin-trenkov/" target="_blank" rel="noopener" class="roll">LinkedIn ↗</a></li>
+                            <li><a href="https://github.com/Marto19" target="_blank" rel="noopener" class="roll">GitHub ↗</a></li>
+                            <li><a href="https://independent.academia.edu/Trenkov" target="_blank" rel="noopener" class="roll">Academia ↗</a></li>
+                            <li><a href="CV-CS.pdf" download class="roll">Download CV ↓</a></li>
+                        </ul>
+                    </div>
+                </section>
+            </main>
+
+            <footer class="footer">
+                <div class="container">
+                    <div class="footer-bar mono">
+                        <span class="footer-ascii">(づ ᴗ _ᴗ)づ Thank you for visiting!</span>
+                        <span>© <span id="year">2026</span> Martin Trenkov </span>
+                        <a href="#top" class="to-top roll">Back to top ↑</a>
                     </div>
                 </div>
-
-                <div class="experience-card">
-                    <div class="experience-header">
-                        <div class="company-name">IBM</div>
-                        <div class="date-range">Jul 2024 - Dec 2024</div>
-                    </div>
-                    <div class="role">Server & Storage (ESS) Intern</div>
-                    <div class="description">
-                        Gained hands-on experience with IBM ESS, Spectrum Scale (GPFS), and Red Hat Enterprise Linux (RHEL). 
-                        Developed skills in data management, ACLs, and automation through Bash scripting, while mastering 
-                        tools like AFM for efficient data transfers. Worked with Salesforce Lightning, enhancing system 
-                        integration and optimization. This role significantly strengthened my expertise in enterprise 
-                        storage and system administration.
-                    </div>
-                </div>
-
-                <div class="experience-card">
-                    <div class="experience-header">
-                        <div class="company-name">ScaleFlex</div>
-                        <div class="date-range">Jul 2023 - Oct 2023</div>
-                    </div>
-                    <div class="role">Python Software Developer Intern</div>
-                    <div class="description">
-                        Worked on internal projects aimed to facilitate the work of the quality assurance team. 
-                        Gained valuable knowledge in the field of image processing as well as extensive experience 
-                        in Software as a Service (SaaS) architecture and development practices.
-                    </div>
-                </div>
-            </div>
+                <div class="footer-giant" aria-hidden="true"><span>Trenkov</span></div>
+            </footer>
         </div>
-    </section>
+    </div>
 
-    <!-- Skills Section -->
-    <section class="section" id="skills">
-        <div class="container">
-            <h2 class="section-title">skills</h2>
-            <div class="skills-grid">
-                <div class="skill-category">
-                    <h3>Programming Languages</h3>
-                    <div class="skill-list">
-                        Java, Python, C++, Bash scripting form the core of my programming expertise. 
-                        I focus on building robust and efficient applications, performing data analysis, 
-                        and developing machine learning models.
-                    </div>
-                </div>
-                
-                <div class="skill-category">
-                    <h3>Technologies & Tools</h3>
-                    <div class="skill-list">
-                        IBM ESS, Spectrum Scale (GPFS), Red Hat Enterprise Linux (RHEL), Salesforce Lightning, 
-                        Git, Docker, Linux system administration
-                    </div>
-                </div>
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-                <div class="skill-category">
-                    <h3>Specializations</h3>
-                    <div class="skill-list">
-                        System Administration, Data Management, Image Processing, SaaS Development, 
-                        Automation & Scripting, Cybersecurity
-                    </div>
-                </div>
+    <!-- GSAP (all plugins are free since 3.13) -->
+    <script defer src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollTrigger.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollSmoother.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/SplitText.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrambleTextPlugin.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/Draggable.min.js"></script>
 
-                <div class="skill-category">
-                    <h3>Creative Background</h3>
-                    <div class="skill-list">
-                        Graphic Design, Photography, Visual Communication, UI/UX Principles, 
-                        Creative Problem Solving
-                    </div>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <!-- Projects Section -->
-    <section class="section" id="projects">
-        <div class="container">
-            <h2 class="section-title">projects</h2>
-            <div class="projects-grid">
-                <div class="project-card">
-                    <div class="project-title">
-                        <a href="https://github.com/Marto19/CSCB532-logistics-company" target="_blank">
-                            CSCB532-logistics-company
-                        </a>
-                    </div>
-                    <div class="project-description">
-                        A comprehensive logistics company application built to manage and optimize supply chain operations.
-                    </div>
-                    <a href="https://github.com/Marto19/CSCB532-logistics-company" target="_blank" class="project-link">
-                        View on GitHub →
-                    </a>
-                </div>
-
-                <div class="project-card">
-                    <div class="project-title">
-                        <a href="https://github.com/Marto19/eGradeBook" target="_blank">
-                            eGradeBook
-                        </a>
-                    </div>
-                    <div class="project-description">
-                        An electronic gradebook application designed to streamline academic record management and student progress tracking.
-                    </div>
-                    <a href="https://github.com/Marto19/eGradeBook" target="_blank" class="project-link">
-                        View on GitHub →
-                    </a>
-                </div>
-
-                <div class="project-card">
-                    <div class="project-title">
-                        <a href="https://github.com/Marto19/Sozial" target="_blank">
-                            Sozial
-                        </a>
-                    </div>
-                    <div class="project-description">
-                        A social media application for low quality images - because sometimes imperfection is perfect! XD
-                    </div>
-                    <a href="https://github.com/Marto19/Sozial" target="_blank" class="project-link">
-                        View on GitHub →
-                    </a>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <!-- Interactive Terminal Game Section -->
-    <section class="section" id="terminal">
-        <div class="container">
-            <h2 class="section-title">interactive_terminal</h2>
-            <div class="mini-terminal">
-                <div class="game-output" id="gameOutput">
-                    <div style="color: var(--accent);">Welcome to Martin's Interactive Terminal!</div>
-                    <div style="color: var(--text-secondary);">Try commands: help, about, skills, joke, matrix, clear</div>
-                    <div style="color: var(--text-secondary);">Type 'konami' for a surprise...</div>
-                </div>
-                <div style="display: flex; align-items: center;">
-                    <span style="color: var(--accent);">guest@martin-portfolio:~$ </span>
-                    <input type="text" class="terminal-input" id="terminalInput" placeholder="Type a command..." autocomplete="off">
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <!-- Contact Section -->
-    <section class="section" id="contact">
-        <div class="container">
-            <h2 class="section-title">contact</h2>
-            <div class="contact-grid">
-                <div class="contact-item">
-                    <a href="mailto:martintrenkov@protonmail.com">
-                        <div class="contact-label">email</div>
-                        <div class="contact-value">martintrenkov@protonmail.com</div>
-                    </a>
-                </div>
-
-                <div class="contact-item">
-                    <a href="https://www.linkedin.com/in/martin-trenkov/" target="_blank">
-                        <div class="contact-label">linkedin</div>
-                        <div class="contact-value">martin-trenkov</div>
-                    </a>
-                </div>
-
-                <div class="contact-item">
-                    <a href="https://independent.academia.edu/Trenkov" target="_blank">
-                        <div class="contact-label">academia</div>
-                        <div class="contact-value">academic profile</div>
-                    </a>
-                </div>
-
-                <div class="contact-item">
-                    <a href="CV-CS.pdf" download>
-                        <div class="contact-label">resume</div>
-                        <div class="contact-value">download cv</div>
-                    </a>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <!-- Footer -->
-    <footer class="footer">
-        <div class="container">
-            <div class="footer-ascii">
-(づ ᴗ _ᴗ)づ Thank you for visiting!
-            </div>
-            <div>© 2025 Martin Trenkov</div>
-        </div>
-    </footer>
-
-    <script type="module" src="assets/js/main.js"></script>
-    <script>
-
-        // Custom Cursor
-        const cursor = document.querySelector('.cursor');
-        const cursorTrails = [];
-        
-        // Create cursor trails
-        for (let i = 0; i < 5; i++) {
-            const trail = document.createElement('div');
-            trail.className = 'cursor-trail';
-            document.body.appendChild(trail);
-            cursorTrails.push(trail);
-        }
-
-        let mouseX = 0, mouseY = 0;
-        let cursorX = 0, cursorY = 0;
-
-        document.addEventListener('mousemove', (e) => {
-            mouseX = e.clientX;
-            mouseY = e.clientY;
-        });
-
-        function animateCursor() {
-            cursorX += (mouseX - cursorX) * 0.1;
-            cursorY += (mouseY - cursorY) * 0.1;
-            
-            cursor.style.left = cursorX + 'px';
-            cursor.style.top = cursorY + 'px';
-            
-            // Animate trails
-            cursorTrails.forEach((trail, index) => {
-                const delay = (index + 1) * 0.1;
-                const trailX = cursorX - (mouseX - cursorX) * delay;
-                const trailY = cursorY - (mouseY - cursorY) * delay;
-                
-                trail.style.left = trailX + 'px';
-                trail.style.top = trailY + 'px';
-                trail.style.opacity = 0.7 - index * 0.1;
-            });
-            
-            requestAnimationFrame(animateCursor);
-        }
-        animateCursor();
-
-        // Matrix Rain Effect
-        const canvas = document.getElementById('matrixCanvas');
-        const ctx = canvas.getContext('2d');
-
-        canvas.width = window.innerWidth;
-        canvas.height = window.innerHeight;
-
-        const matrix = "ABCDEFGHIJKLMNOPQRSTUVWXYZ123456789@#$%^&*()*&^%+-/~{[|`]}";
-        const matrixArray = matrix.split("");
-
-        const fontSize = 10;
-        const columns = canvas.width / fontSize;
-
-        const drops = [];
-        for (let x = 0; x < columns; x++) {
-            drops[x] = 1;
-        }
-
-        function drawMatrix() {
-            ctx.fillStyle = 'rgba(0, 0, 0, 0.04)';
-            ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-            ctx.fillStyle = '#00ff88';
-            ctx.font = fontSize + 'px monospace';
-
-            for (let i = 0; i < drops.length; i++) {
-                const text = matrixArray[Math.floor(Math.random() * matrixArray.length)];
-                ctx.fillText(text, i * fontSize, drops[i] * fontSize);
-
-                if (drops[i] * fontSize > canvas.height && Math.random() > 0.975) {
-                    drops[i] = 0;
-                }
-                drops[i]++;
-            }
-        }
-
-        setInterval(drawMatrix, 35);
-
-        // Resize canvas on window resize
-        window.addEventListener('resize', () => {
-            canvas.width = window.innerWidth;
-            canvas.height = window.innerHeight;
-        });
-
-        // Floating Particles
-        function createParticles() {
-            const particlesContainer = document.getElementById('particles');
-            
-            for (let i = 0; i < 50; i++) {
-                const particle = document.createElement('div');
-                particle.className = 'particle';
-                particle.style.left = Math.random() * 100 + '%';
-                particle.style.top = Math.random() * 100 + '%';
-                particle.style.animationDelay = Math.random() * 6 + 's';
-                particle.style.animationDuration = (Math.random() * 3 + 3) + 's';
-                particlesContainer.appendChild(particle);
-            }
-        }
-        createParticles();
-
-        // Interactive Terminal Game
-        let konamiSequence = [];
-        const konamiCode = ['ArrowUp', 'ArrowUp', 'ArrowDown', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'ArrowLeft', 'ArrowRight', 'KeyB', 'KeyA'];
-
-        // Konami Code Detection
-        document.addEventListener('keydown', (e) => {
-            konamiSequence.push(e.code);
-            konamiSequence = konamiSequence.slice(-konamiCode.length);
-
-            if (konamiSequence.join(',') === konamiCode.join(',')) {
-                triggerKonamiEasterEgg();
-                konamiSequence = [];
-            }
-        });
-
-        function triggerKonamiEasterEgg() {
-            document.body.style.animation = 'rainbow 2s infinite';
-            
-            const style = document.createElement('style');
-            style.textContent = `
-                @keyframes rainbow {
-                    0% { filter: hue-rotate(0deg); }
-                    100% { filter: hue-rotate(360deg); }
-                }
-            `;
-            document.head.appendChild(style);
-
-            setTimeout(() => {
-                document.body.style.animation = '';
-                style.remove();
-            }, 5000);
-
-            alert('🎉 KONAMI CODE ACTIVATED! Rainbow mode enabled! 🌈');
-        }
-
-        // Mobile menu toggle
-        function toggleMobileMenu() {
-            const navLinks = document.getElementById('navLinks');
-            navLinks.classList.toggle('active');
-        }
-
-        // Close mobile menu when clicking on a link
-        document.querySelectorAll('.nav-links a').forEach(link => {
-            link.addEventListener('click', () => {
-                document.getElementById('navLinks').classList.remove('active');
-            });
-        });
-
-        // Smooth scrolling for navigation links
-        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
-            anchor.addEventListener('click', function (e) {
-                e.preventDefault();
-                const target = document.querySelector(this.getAttribute('href'));
-                if (target) {
-                    target.scrollIntoView({
-                        behavior: 'smooth',
-                        block: 'start'
-                    });
-                }
-            });
-        });
-
-        // Add scroll-based animations
-        const observerOptions = {
-            threshold: 0.1,
-            rootMargin: '0px 0px -50px 0px'
-        };
-
-        const observer = new IntersectionObserver((entries) => {
-            entries.forEach(entry => {
-                if (entry.isIntersecting) {
-                    entry.target.style.opacity = '1';
-                    entry.target.style.transform = 'translateY(0)';
-                }
-            });
-        }, observerOptions);
-
-        // Observe cards for animation
-        document.querySelectorAll('.experience-card, .project-card, .skill-category, .contact-item').forEach(el => {
-            el.style.opacity = '0';
-            el.style.transform = 'translateY(20px)';
-            el.style.transition = 'opacity 0.6s ease, transform 0.6s ease';
-            observer.observe(el);
-        });
-
-        // 3D Tilt Effect for Cards
-        document.querySelectorAll('.experience-card, .project-card').forEach(card => {
-            card.addEventListener('mousemove', (e) => {
-                const rect = card.getBoundingClientRect();
-                const x = e.clientX - rect.left;
-                const y = e.clientY - rect.top;
-                
-                const centerX = rect.width / 2;
-                const centerY = rect.height / 2;
-                
-                const rotateX = (y - centerY) / 10;
-                const rotateY = (centerX - x) / 10;
-                
-                card.style.transform = `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) translateZ(20px)`;
-            });
-            
-            card.addEventListener('mouseleave', () => {
-                card.style.transform = 'perspective(1000px) rotateX(0) rotateY(0) translateZ(0)';
-            });
-        });
-
-        // Easter egg for blog link (keeping your rickroll)
-        const blogLink = document.querySelector('a[href*="rickroll"]');
-        if (blogLink) {
-            blogLink.addEventListener('click', function(event) {
-                setTimeout(() => {
-                    alert("I apologise sincerely, the blog is still upcoming! 😅");
-                }, 500);
-            });
-        }
-
-        // Sound effect function (optional - you can add sound files)
-        function playSound(type) {
-            // You can add sound effects here
-            console.log(`Playing ${type} sound effect`);
-        }
-
-        // Add click sound to buttons
-        document.querySelectorAll('a, button').forEach(element => {
-            element.addEventListener('click', () => playSound('click'));
-        });
-    </script>
+    <!-- Site scripts (classic scripts so the page also works when opened from disk) -->
+    <script defer src="assets/js/utils.js"></script>
+    <script defer src="assets/js/overlay.js"></script>
+    <script defer src="assets/js/nav.js"></script>
+    <script defer src="assets/js/animations.js"></script>
+    <script defer src="assets/js/deck.js"></script>
+    <script defer src="assets/js/main.js"></script>
 </body>
 </html>

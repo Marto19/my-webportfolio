@@ -1,0 +1,1529 @@
+/* =========================================================
+   Martin Trenkov · portfolio
+   Editorial layout with technical details.
+   Palette: terminal green on #0e100f; accents set in Geist Mono.
+   Motion lives in assets/js; this file only sets resting states.
+   ========================================================= */
+
+:root {
+    --bg: #0e100f;
+    --bg-2: #161817;
+    --text: #edf0ee;
+    --text-2: #a3a9a5;
+    --text-3: #5f6662;
+    --line: rgba(237, 240, 238, 0.12);
+    --line-2: rgba(237, 240, 238, 0.22);
+
+    --accent: #00ff88;
+    --accent-soft: #b9ffda;
+    --accent-2: #00d1b2;
+    --ink: #0e100f;
+
+    --grad: linear-gradient(90deg, var(--accent) 0%, var(--accent-2) 100%);
+    --grad-v: linear-gradient(180deg, var(--accent) 0%, var(--accent-2) 100%);
+
+    --font-sans: 'Geist', 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+    --font-mono: 'Geist Mono', 'JetBrains Mono', ui-monospace, 'SF Mono', Consolas, monospace;
+
+    --pad: clamp(1.25rem, 3vw, 2.75rem);
+    --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+    --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+}
+
+/* ---------- reset ---------- */
+
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+html {
+    -webkit-text-size-adjust: 100%;
+    background: var(--bg);
+    scroll-behavior: smooth;
+}
+
+/* ScrollSmoother owns scrolling when it's active */
+html.has-smoother {
+    scroll-behavior: auto;
+}
+
+body {
+    font-family: var(--font-sans);
+    font-size: 16px;
+    line-height: 1.55;
+    color: var(--text);
+    background: var(--bg);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    overflow-x: hidden;
+}
+
+a {
+    color: inherit;
+    text-decoration: none;
+}
+
+ul,
+ol {
+    list-style: none;
+}
+
+button {
+    font: inherit;
+    color: inherit;
+    background: none;
+    border: 0;
+    cursor: pointer;
+}
+
+/* accents are set in mono (Geist Mono is wide, so it runs a touch smaller and tighter) */
+em {
+    font-family: var(--font-mono);
+    font-style: normal;
+    font-weight: 400;
+    letter-spacing: -0.04em;
+}
+
+::selection {
+    background: var(--accent);
+    color: var(--ink);
+}
+
+:focus-visible {
+    outline: 1.5px solid var(--accent);
+    outline-offset: 4px;
+}
+
+::-webkit-scrollbar {
+    width: 8px;
+}
+
+::-webkit-scrollbar-track {
+    background: var(--bg);
+}
+
+::-webkit-scrollbar-thumb {
+    background: #2a2d2b;
+    border-radius: 8px;
+}
+
+/* Hero elements are revealed by GSAP. Hidden only while JS motion is on
+   (class set in <head>, removed again if GSAP never starts). */
+.js-anim [data-hero] {
+    visibility: hidden;
+}
+
+.container {
+    width: 100%;
+    max-width: 1680px;
+    margin: 0 auto;
+    padding: 0 var(--pad);
+}
+
+.skip-link {
+    position: fixed;
+    left: 1rem;
+    top: -4rem;
+    z-index: 300;
+    padding: 0.5rem 0.9rem;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--ink);
+    background: var(--accent);
+    border-radius: 6px;
+    transition: top 0.2s;
+}
+
+.skip-link:focus {
+    top: 1rem;
+}
+
+.sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+}
+
+.mono {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+}
+
+.pulse-dot {
+    position: relative;
+    display: inline-block;
+    flex: none;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--accent);
+}
+
+.pulse-dot::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    background: inherit;
+    animation: ping 2s ease-out infinite;
+}
+
+/* ---------- fixed layers ---------- */
+
+.grain {
+    position: fixed;
+    inset: -50%;
+    z-index: 150;
+    pointer-events: none;
+    opacity: 0.07;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* Wave overlay (menu, section transitions) */
+.shape-overlays {
+    position: fixed;
+    inset: 0;
+    z-index: 90;
+    display: none;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+}
+
+.has-overlay .shape-overlays {
+    display: block;
+}
+
+/* ---------- header ---------- */
+
+.header {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 1.25rem var(--pad);
+    color: var(--text);
+    pointer-events: none;
+    transition: transform 0.6s var(--ease-out), color 0.35s, opacity 0.35s;
+}
+
+.header > * {
+    pointer-events: auto;
+}
+
+.header.is-hidden {
+    transform: translateY(-130%);
+}
+
+.menu-covered .header {
+    color: var(--ink);
+}
+
+/* transform, not opacity: GSAP leaves an inline opacity on the header after the intro */
+.is-transitioning .header {
+    transform: translateY(-130%);
+}
+
+.logo {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.8rem;
+    font-size: 14px;
+    font-weight: 500;
+    letter-spacing: -0.01em;
+}
+
+.logo-c {
+    font-size: 0.7em;
+    vertical-align: super;
+    opacity: 0.6;
+}
+
+.menu-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.9rem;
+}
+
+.menu-btn-text {
+    position: relative;
+    display: block;
+    height: 1.3em;
+    overflow: hidden;
+    line-height: 1.3;
+}
+
+.menu-btn-text span {
+    display: block;
+    transition: transform 0.6s var(--ease-out);
+}
+
+.menu-open .menu-btn-text span {
+    transform: translateY(-100%);
+}
+
+/* plain two-line icon, no circle; turns into an X when the menu is open */
+.menu-btn-icon {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 24px;
+    height: 24px;
+}
+
+.menu-btn-icon i {
+    position: absolute;
+    width: 22px;
+    height: 1.5px;
+    background: currentColor;
+    transition: transform 0.6s var(--ease-out);
+}
+
+.menu-btn-icon i:first-child { transform: translateY(-4px); }
+.menu-btn-icon i:last-child { transform: translateY(4px); }
+.menu-btn:hover .menu-btn-icon i:first-child { transform: translateY(-5px); }
+.menu-btn:hover .menu-btn-icon i:last-child { transform: translateY(5px); }
+.menu-open .menu-btn-icon i:first-child { transform: rotate(45deg); }
+.menu-open .menu-btn-icon i:last-child { transform: rotate(-45deg); }
+
+/* ---------- fullscreen menu ---------- */
+
+.menu {
+    position: fixed;
+    inset: 0;
+    z-index: 95;
+    visibility: hidden;
+    color: var(--ink);
+}
+
+.menu.is-open {
+    visibility: visible;
+}
+
+/* without GSAP / with reduced motion: no waves, a flat gradient instead */
+.menu.is-fallback {
+    background: var(--grad-v);
+}
+
+.menu-inner {
+    height: 100%;
+    display: grid;
+    grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+    align-items: end;
+    gap: 3rem;
+    padding: 7rem var(--pad) 2.5rem;
+}
+
+.menu-nav {
+    display: flex;
+    flex-direction: column;
+}
+
+.menu-link {
+    display: flex;
+    align-items: baseline;
+    gap: 1.25rem;
+    font-size: clamp(2.6rem, 8.6vh, 7.25rem);
+    font-weight: 500;
+    line-height: 1.05;
+    letter-spacing: -0.05em;
+}
+
+.menu-idx {
+    width: 2rem;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    font-weight: 400;
+    letter-spacing: 0.04em;
+    opacity: 0.6;
+}
+
+/* clip vertically only, so the wider mono roll text isn't cut off at the side */
+.menu-link-mask {
+    display: block;
+    overflow-x: visible;
+    overflow-y: clip;
+    padding-right: 0.12em;
+}
+
+.menu-link-inner {
+    display: block;
+}
+
+.menu-aside {
+    display: grid;
+    gap: 2rem;
+    padding-bottom: 0.75rem;
+    font-size: 15px;
+}
+
+.menu-label {
+    margin-bottom: 0.5rem;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    opacity: 0.6;
+}
+
+.menu-aside a {
+    display: block;
+    width: max-content;
+    font-size: clamp(1.1rem, 1.6vw, 1.5rem);
+    letter-spacing: -0.02em;
+    line-height: 1.35;
+}
+
+/* ---------- roll links (text swaps to a green mono copy on hover) ---------- */
+
+.roll-mask {
+    position: relative;
+    display: inline-block;
+    overflow-x: visible;
+    overflow-y: clip;
+    vertical-align: top;
+    padding-right: 0.08em;
+}
+
+.roll-mask > span {
+    display: block;
+    transition: transform 0.7s var(--ease-out);
+}
+
+.roll-mask > span + span {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    font-family: var(--font-mono);
+    white-space: nowrap;
+    color: var(--accent);
+}
+
+/* on the green menu the copy stays dark */
+.menu .roll-mask > span + span {
+    color: inherit;
+}
+
+.menu-link .roll-mask > span + span {
+    font-weight: 300;
+    letter-spacing: -0.03em;
+}
+
+.menu-aside .roll-mask > span + span {
+    letter-spacing: -0.01em;
+}
+
+a:hover .roll-mask > span,
+button:hover .roll-mask > span,
+a:focus-visible .roll-mask > span {
+    transform: translateY(-100%);
+}
+
+/* ---------- hero ---------- */
+
+.hero {
+    position: relative;
+    min-height: 100vh;
+    min-height: 100svh;
+    display: flex;
+    overflow: hidden;
+}
+
+/* Static wrapper that fades the glow out towards the bottom of the hero.
+   The fade can't sit on .hero-blob itself: that layer moves with parallax (data-speed),
+   so its faded edge would slide below the hero and leave a hard line. */
+.hero-glow {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    -webkit-mask-image: linear-gradient(to bottom, #000 45%, transparent 100%);
+    mask-image: linear-gradient(to bottom, #000 45%, transparent 100%);
+}
+
+.hero-blob {
+    position: absolute;
+    inset: -10% -10% 0;
+}
+
+.hero-blob-inner {
+    position: absolute;
+    inset: 0;
+}
+
+.blob {
+    position: absolute;
+    border-radius: 50%;
+    will-change: transform;
+}
+
+/* closest-side: each gradient is fully transparent before the circle's edge (no hard rim) */
+.blob-1 {
+    left: 36%;
+    top: 0;
+    width: 60vw;
+    height: 60vw;
+    background: radial-gradient(circle closest-side, rgba(0, 255, 136, 0.2), rgba(0, 255, 136, 0.07) 45%, rgba(0, 255, 136, 0) 100%);
+}
+
+.blob-2 {
+    left: 56%;
+    top: 18%;
+    width: 46vw;
+    height: 46vw;
+    background: radial-gradient(circle closest-side, rgba(0, 209, 178, 0.18), rgba(0, 209, 178, 0.06) 50%, rgba(0, 209, 178, 0) 100%);
+}
+
+.blob-3 {
+    left: 24%;
+    top: 34%;
+    width: 36vw;
+    height: 36vw;
+    background: radial-gradient(circle closest-side, rgba(185, 255, 218, 0.1), rgba(185, 255, 218, 0) 100%);
+}
+
+.hero-inner {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    padding-top: 6.5rem;
+    padding-bottom: 4.5rem;
+}
+
+.hero-title {
+    margin: auto 0 3rem;
+    padding-top: 2rem;
+    font-weight: 300;
+    line-height: 0.8;
+}
+
+.hero-line {
+    display: block;
+    overflow: hidden;
+    padding: 0.04em 0.14em 0.06em 0;
+}
+
+.hero-line--sans {
+    font-size: clamp(4.75rem, 17.5vw, 20rem);
+    letter-spacing: -0.065em;
+}
+
+.hero-line--mono {
+    margin-top: 0.02em;
+    font-family: var(--font-mono);
+    font-size: clamp(4.5rem, 18vw, 21rem);
+    font-weight: 300;
+    letter-spacing: -0.09em;
+    text-align: right;
+}
+
+.hero-word {
+    display: inline-block;
+    white-space: nowrap;
+}
+
+.hero-word--mono {
+    color: var(--accent);
+}
+
+/* letters being scrambled (assets/js/animations.js → heroScramble):
+   mono, a bit smaller (same proportions), and the slot widens if the random glyph
+   needs more room than the real letter (--w-scr), so nothing overlaps or squeezes.
+   In "Martin" they flip to green, in "Trenkov" to white. */
+.hero-word > div {
+    transition: width 0.35s var(--ease-out);
+}
+
+.hero-word .is-scrambling {
+    width: calc(var(--w-scr) * 1em) !important;
+    font-family: var(--font-mono);
+    font-size: 0.82em; /* keep in sync with SCRAMBLE_SIZE in animations.js */
+    font-weight: 300;
+    letter-spacing: 0;
+    transition-duration: 0.12s; /* make room fast; shrinking back uses the slower 0.35s */
+}
+
+.hero-word--sans .is-scrambling {
+    color: var(--accent);
+}
+
+/* used once to measure the mono cell width */
+.scramble-probe {
+    position: absolute;
+    visibility: hidden;
+    font-family: var(--font-mono);
+    font-weight: 300;
+    letter-spacing: 0;
+    white-space: nowrap;
+}
+
+.hero-word--mono .is-scrambling {
+    color: var(--text);
+}
+
+.hero-bottom {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr);
+    align-items: end;
+    gap: 3rem;
+}
+
+.hero-lead {
+    grid-column: 2;
+    max-width: 32ch;
+    font-size: clamp(1.2rem, 1.75vw, 1.7rem);
+    line-height: 1.32;
+    letter-spacing: -0.025em;
+}
+
+.hero-lead em {
+    font-size: 0.92em;
+    letter-spacing: -0.05em;
+    color: var(--accent);
+}
+
+/* ---------- marquee band (two identical horizontal rows, opposite directions) ---------- */
+
+.band {
+    position: relative;
+    padding: 5rem 0 6rem;
+    overflow: hidden;
+}
+
+.marquee {
+    display: flex;
+    overflow: hidden;
+    padding: 0.6rem 0;
+    white-space: nowrap;
+    border-top: 1px solid var(--line);
+}
+
+.marquee:last-child {
+    border-bottom: 1px solid var(--line);
+}
+
+.marquee-track {
+    display: flex;
+    flex: none;
+    will-change: transform;
+}
+
+.marquee-group {
+    display: flex;
+    flex: none;
+    align-items: center;
+}
+
+.marquee-item {
+    display: inline-flex;
+    align-items: center;
+    padding: 0 0.35em;
+    font-size: clamp(2.6rem, 6.4vw, 6.75rem);
+    font-weight: 500;
+    line-height: 1.12;
+    letter-spacing: -0.05em;
+}
+
+.marquee-item em {
+    font-size: 0.9em;
+    font-weight: 400;
+    letter-spacing: -0.07em;
+    color: var(--accent);
+}
+
+.marquee-star {
+    display: inline-block;
+    padding: 0 0.3em;
+    font-size: 0.55em;
+    color: var(--accent);
+    transform: translateY(-0.08em);
+}
+
+/* ---------- sections ---------- */
+
+.section {
+    position: relative;
+    padding: 10rem 0;
+}
+
+.s-head {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: end;
+    gap: 2rem 3rem;
+    margin-bottom: 5.5rem;
+}
+
+.s-title {
+    font-size: clamp(3.2rem, 8.6vw, 9.75rem);
+    font-weight: 500;
+    line-height: 1;
+    letter-spacing: -0.06em;
+}
+
+.s-title em,
+.contact-title em {
+    font-size: 0.9em;
+    font-weight: 300;
+    letter-spacing: -0.08em;
+    color: var(--accent);
+}
+
+/* room for overhang / descenders inside SplitText masks.
+   The clipping happens on the wrapper SplitText adds around each word, so the
+   extra space (and the negative margin that keeps line spacing unchanged) goes there. */
+.split-word {
+    padding-right: 0.07em;
+}
+
+[data-split] [class*="mask"] {
+    padding-bottom: 0.24em;
+    margin-bottom: -0.24em;
+}
+
+.s-note {
+    color: var(--text-3);
+    text-align: right;
+    line-height: 1.7;
+}
+
+.row-line {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 1px;
+    background: var(--line-2);
+    transform-origin: left center;
+}
+
+@media (hover: hover) {
+    .jobs:hover .job:not(:hover) {
+        opacity: 0.38;
+    }
+}
+
+/* ---------- about ---------- */
+
+.about-statement {
+    font-size: clamp(2rem, 4.7vw, 5.1rem);
+    font-weight: 400;
+    line-height: 1.06;
+    letter-spacing: -0.05em;
+    text-indent: 22%;
+}
+
+/* SplitText words are inline-blocks and would each inherit the indent */
+.about-statement div {
+    text-indent: 0;
+}
+
+.about-statement em {
+    font-size: 0.9em;
+    font-weight: 300;
+    letter-spacing: -0.07em;
+    color: var(--accent);
+}
+
+.about-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 4rem;
+    margin-top: 7rem;
+    padding-left: 22%;
+}
+
+.about-body {
+    font-size: 1.15rem;
+    line-height: 1.65;
+    color: var(--text-2);
+}
+
+.facts div {
+    display: grid;
+    grid-template-columns: 7.5rem minmax(0, 1fr);
+    gap: 1rem;
+    padding: 0.95rem 0;
+    border-bottom: 1px solid var(--line);
+}
+
+.facts div:first-child {
+    border-top: 1px solid var(--line);
+}
+
+.facts dt {
+    padding-top: 0.2rem;
+    color: var(--text-3);
+}
+
+/* ---------- experience ---------- */
+
+.jobs {
+    border-bottom: 1px solid var(--line-2);
+}
+
+.job {
+    position: relative;
+    display: grid;
+    grid-template-columns: 4.5rem minmax(0, 1fr) minmax(0, 1.05fr);
+    gap: 1.5rem 3rem;
+    padding: 2.75rem 0 3.25rem;
+    transition: opacity 0.45s;
+}
+
+.job-idx {
+    padding-top: 1.1rem;
+    color: var(--text-3);
+}
+
+.company-name {
+    overflow: hidden;
+    padding: 0 0.1em 0.06em 0;
+    font-size: clamp(2.75rem, 5.6vw, 6rem);
+    font-weight: 500;
+    line-height: 0.98;
+    letter-spacing: -0.055em;
+}
+
+/* gradient sweeps across the company name on hover */
+.company-name > span {
+    display: inline-block;
+    background-image: var(--grad), linear-gradient(var(--text), var(--text));
+    background-size: 0% 100%, 100% 100%;
+    background-repeat: no-repeat;
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    transition: background-size 0.9s var(--ease-out);
+}
+
+.job:hover .company-name > span {
+    background-size: 100% 100%, 100% 100%;
+}
+
+.role {
+    margin-top: 0.9rem;
+    font-family: var(--font-mono);
+    font-size: clamp(1.05rem, 1.45vw, 1.45rem);
+    line-height: 1.3;
+    letter-spacing: -0.03em;
+    color: var(--accent);
+}
+
+.job-side {
+    padding-top: 1rem;
+}
+
+.date-range {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    margin-bottom: 1.3rem;
+    color: var(--text-2);
+}
+
+.date-range.is-current {
+    color: var(--accent);
+}
+
+.description {
+    max-width: 62ch;
+    font-size: 15.5px;
+    line-height: 1.72;
+    color: var(--text-2);
+}
+
+/* ---------- stack ---------- */
+
+/* Playing-card deck (assets/js/deck.js), styled after GSAP's portrait cards: dark card,
+   inset gradient outline, gradient type, title mirrored top and bottom, side labels.
+   Base styles are a static fallback (front and back stacked); the flip switches on when
+   the script adds .is-live, the looping carousel when it adds .is-carousel. */
+
+.tcard:nth-child(6n + 1) { --g: linear-gradient(135deg, #00d1b2 0%, #00ff88 100%); }
+.tcard:nth-child(6n + 2) { --g: linear-gradient(135deg, #b9ffda 0%, #00ff88 100%); }
+.tcard:nth-child(6n + 3) { --g: linear-gradient(135deg, #00ff88 0%, #2de2c4 100%); }
+.tcard:nth-child(6n + 4) { --g: linear-gradient(135deg, #00ff88 0%, #c8ff7a 100%); }
+.tcard:nth-child(6n + 5) { --g: linear-gradient(135deg, #00b3a1 0%, #7dffc0 100%); }
+.tcard:nth-child(6n + 6) { --g: linear-gradient(135deg, #e3fff1 0%, #00d1b2 100%); }
+
+/* gradient type (cards use their own --g, buttons the site gradient) */
+.tcard-title,
+.tcard-icon,
+.tcard-num,
+.tcard-side,
+.tcard-list li::before,
+.deck-btn {
+    background-image: var(--g, var(--grad));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+}
+
+.deck {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: clamp(1rem, 2vw, 2rem);
+    max-width: 1680px;
+    margin: 0 auto;
+    padding: 0 var(--pad);
+}
+
+/* sizes inside a card follow the card's own width (cqw), so the same card works as a
+   big carousel card, a grid card or a small phone card */
+.tcard {
+    position: relative;
+    display: grid;
+    gap: 0.75rem;
+    outline: none;
+    container-type: inline-size;
+}
+
+.tcard-face {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    gap: 4cqw;
+    min-height: 100%;
+    padding: 11cqw 13cqw;
+    border-radius: 6cqw;
+    background: #0a0b0a;
+    box-shadow: 0 0 0 1px rgba(237, 240, 238, 0.07), 0 40px 70px -40px rgba(0, 0, 0, 0.9);
+    text-align: center;
+}
+
+/* the inset gradient outline */
+.tcard-face::before {
+    content: '';
+    position: absolute;
+    inset: 3.4cqw;
+    padding: max(2px, 0.85cqw);
+    border-radius: 4cqw;
+    background: var(--g, var(--grad));
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    pointer-events: none;
+}
+
+.tcard-title {
+    font-size: 7cqw;
+    font-weight: 500;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+}
+
+/* the bottom copy reads upside down, like a playing card */
+.tcard-title--flip,
+.tcard-icon--flip {
+    transform: rotate(180deg);
+}
+
+.tcard-center {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 6cqw;
+}
+
+.tcard-icon {
+    font-family: var(--font-mono);
+    font-size: 13cqw;
+    font-weight: 500;
+    line-height: 1;
+    letter-spacing: -0.06em;
+}
+
+.tcard-num {
+    font-size: 36cqw;
+    font-weight: 500;
+    line-height: 0.9;
+    letter-spacing: -0.06em;
+}
+
+.tcard-side {
+    position: absolute;
+    top: 50%;
+    font-family: var(--font-mono);
+    font-size: 3.4cqw;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    white-space: nowrap;
+}
+
+.tcard-side--l {
+    left: 9cqw;
+    transform: translate(-50%, -50%) rotate(-90deg);
+}
+
+.tcard-side--r {
+    right: 9cqw;
+    transform: translate(50%, -50%) rotate(90deg);
+}
+
+/* back: the technologies */
+.tcard-back .tcard-title {
+    font-size: 6.4cqw;
+}
+
+.tcard-list {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    justify-content: center;
+    width: 100%;
+    text-align: left;
+    counter-reset: tech;
+}
+
+.tcard-list li {
+    display: flex;
+    align-items: baseline;
+    gap: 0.8em;
+    padding: 0.42em 0;
+    border-bottom: 1px solid rgba(237, 240, 238, 0.1);
+    font-size: 5cqw;
+    line-height: 1.2;
+    letter-spacing: -0.02em;
+    color: var(--text);
+    transition: padding-left 0.35s var(--ease-out);
+}
+
+.tcard-list li:first-child {
+    border-top: 1px solid rgba(237, 240, 238, 0.1);
+}
+
+.tcard-list li::before {
+    counter-increment: tech;
+    content: counter(tech, decimal-leading-zero);
+    font-family: var(--font-mono);
+    font-size: 3.4cqw;
+    font-weight: 500;
+}
+
+.tcard-list li:hover {
+    padding-left: 0.4em;
+}
+
+/* ---- buttons: same look as the cards (gradient outline + gradient type) ---- */
+
+.deck-btn {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    isolation: isolate;
+    padding: 0.85rem 1.6rem;
+    border-radius: 0.7rem;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: transform 0.15s;
+}
+
+.deck-btn::before,
+.deck-btn::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: var(--grad);
+    pointer-events: none;
+}
+
+.deck-btn::before {
+    padding: 2px;
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+}
+
+.deck-btn::after {
+    z-index: -1;
+    opacity: 0;
+    transition: opacity 0.3s;
+}
+
+.deck-btn[aria-pressed='true'] {
+    -webkit-text-fill-color: var(--ink);
+}
+
+.deck-btn[aria-pressed='true']::after {
+    opacity: 1;
+}
+
+/* fill on hover (not on touch screens, where :hover sticks after a tap) */
+@media (hover: hover) {
+    .deck-btn:hover {
+        -webkit-text-fill-color: var(--ink);
+    }
+
+    .deck-btn:hover::after {
+        opacity: 1;
+    }
+}
+
+.deck-btn:active {
+    transform: translateY(1px);
+}
+
+.deck-btn:focus-visible {
+    outline: 2px solid var(--accent-soft);
+    outline-offset: 3px;
+}
+
+/* "Flip all" only exists for the grid (reduced motion) */
+.deck-all {
+    display: none;
+}
+
+.js-deck .deck-all {
+    display: inline-flex;
+}
+
+/* ---- live: cards that flip ---- */
+
+.deck.is-live .tcard {
+    display: block;
+    aspect-ratio: 4 / 5;
+    perspective: 1400px; /* only for the flip itself */
+    cursor: pointer;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.deck.is-live .tcard-tilt,
+.deck.is-live .tcard-inner {
+    position: absolute;
+    inset: 0;
+    transform-style: preserve-3d;
+}
+
+.deck.is-live .tcard-face {
+    position: absolute;
+    inset: 0;
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+}
+
+.deck.is-live .tcard-back {
+    transform: rotateY(180deg);
+}
+
+.deck.is-live .tcard:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 5px;
+    border-radius: 6cqw;
+}
+
+/* ---- carousel (full motion): cards loop across, the middle one is full size ---- */
+
+.deck-nav {
+    display: none;
+}
+
+/* the cards run the full screen width, clipped at its edges */
+.section.is-carousel {
+    padding: 0;
+    overflow-x: clip;
+}
+
+.section.is-carousel .deck-all {
+    display: none;
+}
+
+.is-carousel .stack-stage {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    min-height: 100vh;
+    min-height: 100svh;
+    padding: 5.5rem 0 2.5rem;
+}
+
+.is-carousel .s-head {
+    margin-bottom: clamp(2rem, 5vh, 3.5rem);
+}
+
+.is-carousel .deck-nav {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 1rem;
+    margin-top: clamp(1.75rem, 4vh, 3rem);
+}
+
+.deck.is-carousel {
+    --ch: clamp(19rem, 56vh, 32rem);
+    --cw: calc(var(--ch) * 2 / 3); /* playing-card proportions, like the template */
+    position: relative;
+    display: block;
+    width: 100%;
+    max-width: none;
+    height: var(--ch);
+    padding: 0;
+    cursor: grab;
+}
+
+.deck.is-carousel.is-grabbing,
+.deck.is-carousel.is-grabbing .tcard {
+    cursor: grabbing;
+}
+
+.deck.is-carousel .tcard {
+    position: absolute;
+    top: 0;
+    left: 50%;
+    width: var(--cw);
+    height: var(--ch);
+    margin-left: calc(var(--cw) * -0.5);
+    aspect-ratio: auto;
+}
+
+.drag-proxy {
+    position: absolute;
+    visibility: hidden;
+}
+
+/* ---------- contact ---------- */
+
+.contact {
+    overflow: hidden;
+    padding-bottom: 7rem;
+}
+
+.contact-blob {
+    position: absolute;
+    right: -15%;
+    bottom: -35%;
+    width: 70vw;
+    height: 70vw;
+    pointer-events: none;
+    border-radius: 50%;
+    background: radial-gradient(circle closest-side, rgba(0, 255, 136, 0.12), rgba(0, 209, 178, 0.05) 55%, rgba(0, 209, 178, 0) 100%);
+}
+
+.contact .container {
+    position: relative;
+}
+
+.contact-title {
+    max-width: 11ch;
+    font-size: clamp(3.4rem, 9.6vw, 11rem);
+    font-weight: 500;
+    line-height: 0.95;
+    letter-spacing: -0.065em;
+}
+
+.contact-row {
+    display: flex;
+    align-items: center;
+    gap: 2rem;
+    margin-top: 4.5rem;
+    padding-top: 2.5rem;
+    border-top: 1px solid var(--line-2);
+}
+
+.contact-mail {
+    position: relative;
+    font-size: clamp(1.4rem, 3.4vw, 3.4rem);
+    letter-spacing: -0.04em;
+    overflow-wrap: anywhere;
+}
+
+.contact-mail::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -0.1em;
+    height: 1px;
+    background: var(--accent);
+    transform: scaleX(0);
+    transform-origin: right center;
+    transition: transform 0.8s var(--ease-out);
+}
+
+.contact-mail:hover::after {
+    transform: scaleX(1);
+    transform-origin: left center;
+}
+
+.contact-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem 3rem;
+    margin-top: 2.5rem;
+}
+
+.contact-links a {
+    color: var(--text-2);
+    transition: color 0.3s;
+}
+
+.contact-links a:hover {
+    color: var(--text);
+}
+
+/* ---------- footer ---------- */
+
+.footer {
+    position: relative;
+    overflow: hidden;
+}
+
+.footer-bar {
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 1rem 2rem;
+    padding-top: 1.5rem;
+    color: var(--text-3);
+    border-top: 1px solid var(--line);
+}
+
+.footer-ascii {
+    color: var(--accent);
+    text-transform: none;
+}
+
+.to-top:hover {
+    color: var(--text);
+}
+
+.footer-giant {
+    margin: 1rem 0 -0.18em;
+    font-family: var(--font-mono);
+    font-size: 26vw;
+    font-weight: 300;
+    line-height: 0.8;
+    letter-spacing: -0.09em;
+    text-align: center;
+    white-space: nowrap;
+    user-select: none;
+    pointer-events: none; /* its glyph box overlaps the footer links above it */
+}
+
+.footer-giant span {
+    display: inline-block;
+    padding-right: 0.06em;
+    background: var(--grad-v);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+}
+
+/* ---------- toast ---------- */
+
+.toast {
+    position: fixed;
+    left: 50%;
+    bottom: 3.5rem;
+    z-index: 160;
+    max-width: calc(100% - 2rem);
+    padding: 0.8rem 1.1rem;
+    font-family: var(--font-mono);
+    font-size: 12.5px;
+    color: var(--ink);
+    background: var(--grad);
+    border-radius: 999px;
+    opacity: 0;
+    transform: translate(-50%, 16px);
+    pointer-events: none;
+    transition: opacity 0.35s var(--ease-out), transform 0.5s var(--ease-out);
+}
+
+.toast.is-visible {
+    opacity: 1;
+    transform: translate(-50%, 0);
+}
+
+/* Konami easter egg: on <html> so fixed elements keep working */
+html.rainbow {
+    animation: hue 2s linear infinite;
+}
+
+/* ---------- keyframes ---------- */
+
+@keyframes ping {
+    0% { transform: scale(1); opacity: 0.6; }
+    100% { transform: scale(3.2); opacity: 0; }
+}
+
+@keyframes hue {
+    to { filter: hue-rotate(360deg); }
+}
+
+/* ---------- responsive ---------- */
+
+@media (max-width: 1100px) {
+    .about-grid {
+        padding-left: 0;
+    }
+}
+
+@media (max-width: 900px) {
+    .section {
+        padding: 7rem 0;
+    }
+
+    .s-head {
+        grid-template-columns: 1fr;
+        margin-bottom: 3.5rem;
+    }
+
+    .s-note {
+        display: none;
+    }
+
+    .about-statement {
+        text-indent: 0;
+    }
+
+    .about-grid {
+        grid-template-columns: 1fr;
+        gap: 3rem;
+        margin-top: 4rem;
+    }
+
+    .job {
+        grid-template-columns: 1fr;
+        gap: 0.4rem;
+        padding: 2rem 0 2.4rem;
+    }
+
+    .job-idx {
+        padding-top: 0;
+    }
+
+    .job-side {
+        padding-top: 1.1rem;
+    }
+
+    .s-head .deck-all {
+        justify-self: start;
+    }
+
+    .deck {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .contact-row {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .menu-inner {
+        grid-template-columns: 1fr;
+        align-content: end;
+        gap: 2.5rem;
+    }
+
+    .menu-link {
+        font-size: clamp(2.4rem, 11vw, 4.5rem);
+    }
+}
+
+@media (max-width: 640px) {
+    .hero-inner {
+        padding-top: 5.5rem;
+        padding-bottom: 2.5rem;
+    }
+
+    .hero-line--sans {
+        font-size: 23vw;
+    }
+
+    .hero-line--mono {
+        font-size: 24vw;
+    }
+
+    .hero-bottom {
+        grid-template-columns: 1fr;
+        gap: 2rem;
+    }
+
+    .hero-lead {
+        grid-column: auto;
+    }
+
+    .menu-btn-text {
+        display: none;
+    }
+
+    .band {
+        padding: 3.5rem 0 4rem;
+    }
+
+    /* reduced motion: one swipeable row of cards */
+    .deck.is-live:not(.is-carousel) {
+        display: flex;
+        gap: 1rem;
+        margin-top: -1.5rem;
+        padding: 1.5rem var(--pad) 2rem;
+        overflow-x: auto;
+        scroll-snap-type: x mandatory;
+        scroll-padding: 0 var(--pad);
+        scrollbar-width: none;
+    }
+
+    .deck.is-live::-webkit-scrollbar {
+        display: none;
+    }
+
+    .deck.is-live:not(.is-carousel) .tcard {
+        flex: 0 0 min(80vw, 22rem);
+        scroll-snap-align: center;
+    }
+
+    .deck.is-carousel {
+        --ch: clamp(20rem, 56svh, 28rem);
+    }
+
+    .deck:not(.is-live) {
+        grid-template-columns: 1fr;
+    }
+
+    .footer-bar {
+        flex-direction: column;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html {
+        scroll-behavior: auto;
+    }
+
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+    }
+}

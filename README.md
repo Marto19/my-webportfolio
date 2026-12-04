@@ -1,113 +1,64 @@
 # Interactive Portfolio Website
 
-A modern, interactive portfolio website featuring Matrix-style animations, custom cursor effects, and an interactive terminal interface. This portfolio showcases my work as a Software Engineer while incorporating creative and engaging UI elements.
+Personal portfolio of Martin Trenkov, Junior Linux Engineer. An editorial, type-driven dark design in terminal green (`#00ff88`), with Geist for text and Geist Mono for accents, animated with [GSAP](https://gsap.com/).
+
+Live at [www.martintrenkov.com](https://www.martintrenkov.com).
 
 ## 🚀 Features
 
-- **Matrix Rain Background**: Dynamic background animation inspired by "The Matrix"
-- **Custom Cursor**: Interactive cursor with trailing effects
-- **Interactive Terminal**: Functional terminal interface with commands and Easter eggs
-- **Responsive Design**: Mobile-friendly layout with hamburger menu
-- **Project Showcase**: Highlighted projects with hover effects
-- **Modern UI**: Clean, dark theme with accent colors and smooth animations
+- **Name scramble**: letters of the hero name within a small radius of the pointer scramble (ScrambleTextPlugin) and settle back; on touch screens a tap does it
+- **Wave transitions**: a green shape overlay (based on Blake Bowen's GSAP shape overlays) opens the fullscreen menu and covers in-page jumps
+- **Stack cards**: the tech stack is a looping carousel of playing cards (dark card, inset gradient outline, gradient type, title mirrored top and bottom; after GSAP's seamless-loop demo). The section pins and scrolling moves one card at a time; the cards can also be dragged/swiped or moved with Prev / Next and the arrow keys. Clicking the middle card flips it to show its technologies, and it turns back on its own when another card takes the middle. Clicking a side card brings it to the middle
+- **Smooth scrolling**: ScrollSmoother with slow, parallax background glows (`data-speed`)
+- **Type-led layout**: big headings and hairline-separated rows instead of boxes; the name lines drift apart as you scroll
+- **Scroll motion**: masked word reveals on titles, an about statement that lights up word by word, rows that draw their line and rise in, and two marquee bands that speed up with scroll velocity
+- **Hover details**: links roll over to a mono copy, sibling dimming on lists, gradient sweeps on company names
+- **Accessible**: with `prefers-reduced-motion` there's no smooth scrolling, overlay or animation. There's a skip link and keyboard focus styles, and the content stays visible if GSAP fails to load
 
 ## 🛠 Technical Implementation
 
-### Core Components
+No build step: plain HTML, CSS and JavaScript. GSAP 3.13 (core, ScrollTrigger, ScrollSmoother, SplitText, ScrambleTextPlugin, Draggable) is loaded from jsDelivr; all of its plugins are free since 3.13.
 
-1. **Main Entry Point (`main.js`)**
-   - Initializes all major components
-   - Manages DOM content loading
-   - Coordinates component interactions
+Scripts are classic `defer` scripts (not ES modules), so the page also works when `index.html` is opened straight from disk.
 
-2. **Custom Cursor (`cursor.js`)**
-   - Implements custom cursor functionality
-   - Creates trailing effects
-   - Handles real-time mouse tracking
+| File | Purpose |
+| --- | --- |
+| `assets/js/main.js` | Entry point: waits for fonts, sets up ScrollSmoother, overlay, nav and animations, then plays the hero intro |
+| `assets/js/overlay.js` | `ShapeOverlay`: the gradient wave transition (promise-based `cover()` / `reveal()`) |
+| `assets/js/nav.js` | Fullscreen menu and wave-covered in-page jumps |
+| `assets/js/animations.js` | Hero intro, name scramble and all scroll animations |
+| `assets/js/deck.js` | Stack cards: looping carousel (scroll, Draggable, Prev / Next) and card flips |
+| `assets/js/utils.js` | Roll links, footer year, toast, Konami code |
+| `assets/css/style.css` | All styles (design tokens at the top) |
 
-3. **Matrix Animation (`matrix.js`)**
-   - Renders Matrix-style rain effect
-   - Uses HTML5 Canvas for performance
-   - Responsive to window resizing
-
-4. **Interactive Terminal (`terminal.js`)**
-   - Processes user commands
-   - Provides interactive responses
-   - Includes Easter eggs and games
-
-5. **Utility Functions (`utils.js`)**
-   - Handles mobile menu functionality
-   - Contains shared helper functions
+Fixed layers (grain, overlay, header, menu) sit outside `#smooth-wrapper`; everything that scrolls lives in `#smooth-content`.
 
 ### File Structure
 ```
 my-webportfolio/
 ├── index.html          # Main portfolio page
-├── blog.html           # Blog section
-├── CV-CS.pdf          # Downloadable CV
-├── assets/
-│   ├── css/
-│   │   ├── animations.css
-│   │   ├── base.css
-│   │   ├── header.css
-│   │   ├── sections.css
-│   │   └── variables.css
-│   ├── js/
-│   │   ├── cursor.js
-│   │   ├── main.js
-│   │   ├── matrix.js
-│   │   ├── terminal.js
-│   │   └── utils.js
-│   └── images/
+├── blog.html           # Blog placeholder
+├── CV-CS.pdf           # Downloadable CV
+├── CNAME               # Custom domain for GitHub Pages
+└── assets/
+    ├── css/
+    │   └── style.css
+    └── js/
+        ├── animations.js
+        ├── deck.js
+        ├── main.js
+        ├── nav.js
+        ├── overlay.js
+        └── utils.js
 ```
 
-## 🎮 Interactive Terminal Commands
-
-Available commands in the terminal interface:
-- `help`: Display available commands
-- `about`: Show information about me
-- `skills`: List technical skills
-- `joke`: Display a random programming joke
-- `matrix`: Toggle Matrix rain effect
-- `clear`: Clear the terminal
-- `konami`: Secret Easter egg
-
-## 🎨 Design Features
-
-- Dark theme with neon accents
-- Custom cursor trails
-- Matrix-style background animation
-- Hover effects on project cards
-- Smooth scrolling navigation
-- Responsive layout for all devices
-
-## 🚀 Performance Optimizations
-
-- Canvas-based animations for smooth performance
-- Efficient cursor trailing implementation
-- Responsive image loading
-- Optimized mobile menu transitions
+Easter egg: the Konami code (↑ ↑ ↓ ↓ ← → ← → B A) works anywhere on the page.
 
 ## 🛠 Setup and Development
 
 1. Clone the repository
-2. Set up a local web server (e.g., XAMPP, Live Server)
-3. Open `index.html` in your browser
-4. For development, modify JavaScript files in the `assets/js/` directory
-
-## 🔧 Browser Compatibility
-
-- Chrome (recommended)
-- Firefox
-- Safari
-- Edge
-
-## 📱 Mobile Support
-
-- Responsive design for all screen sizes
-- Touch-friendly navigation
-- Optimized mobile menu
-- Adaptive content layout
+2. Open `index.html` in a browser, or serve the folder with any static server (e.g. VS Code Live Server)
+3. Edit content directly in `index.html`; styles in `assets/css/style.css`; motion in `assets/js/animations.js`
 
 ## 📄 License
 
