@@ -140,15 +140,20 @@
         });
 
         // ---- scroll: the stage pins and scrolling walks through the cards ----
+        // Only with a mouse / trackpad (where ScrollSmoother runs). On touch screens a pin
+        // fights the native momentum scroll and holds the page up, so there the section
+        // scrolls normally and the cards are browsed by swiping or with the buttons.
         // Scroll is accumulated separately and rounded to whole cards, so the deck always
         // comes to rest with a card exactly in the middle.
         let last = 0;
         let acc = 0;
         let accBase = target;
-        ScrollTrigger.create({
+        const pinned = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+        if (pinned) section.classList.add('is-pinned');
+        if (pinned) ScrollTrigger.create({
             trigger: stage,
             start: 'top top',
-            end: () => `+=${n * (window.innerWidth < 640 ? 200 : 300)}`,
+            end: () => `+=${n * 300}`,
             pin: true,
             anticipatePin: 1,
             invalidateOnRefresh: true,
@@ -186,6 +191,7 @@
             type: 'x',
             trigger: deck,
             minimumMovement: 6,
+            allowNativeTouchScrolling: true, // a vertical swipe on the cards scrolls the page as usual
             onPress() {
                 this.startOffset = snapTime(target);
                 // distance between two neighbouring cards on screen

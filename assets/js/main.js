@@ -43,6 +43,10 @@
         gsap.registerPlugin(...[ScrollTrigger, ScrollSmoother, SplitText, ScrambleTextPlugin, Draggable].filter(Boolean));
         window.__animReady = true;
 
+        // phones resize the viewport whenever the address bar shows / hides while scrolling;
+        // don't recalculate every trigger for that (it causes jumps mid-scroll)
+        ScrollTrigger.config({ ignoreMobileResize: true });
+
         // Smooth scrolling first: ScrollTriggers must be created after it.
         let smoother = null;
         if (useSmoother) {

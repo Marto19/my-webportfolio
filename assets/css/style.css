@@ -1149,7 +1149,6 @@ a:focus-visible .roll-mask > span {
 
 /* the cards run the full screen width, clipped at its edges */
 .section.is-carousel {
-    padding: 0;
     overflow-x: clip;
 }
 
@@ -1157,7 +1156,12 @@ a:focus-visible .roll-mask > span {
     display: none;
 }
 
-.is-carousel .stack-stage {
+/* pinned (mouse / trackpad only): the stage fills the screen while the cards advance */
+.section.is-pinned {
+    padding: 0;
+}
+
+.is-pinned .stack-stage {
     display: flex;
     flex-direction: column;
     justify-content: center;
@@ -1193,6 +1197,13 @@ a:focus-visible .roll-mask > span {
 .deck.is-carousel.is-grabbing,
 .deck.is-carousel.is-grabbing .tcard {
     cursor: grabbing;
+}
+
+/* touch: vertical swipes scroll the page natively, sideways swipes go to the carousel.
+   (Draggable sets "manipulation" inline, which lets the browser cancel sideways drags.) */
+.deck.is-carousel,
+.deck.is-carousel * {
+    touch-action: pan-y !important;
 }
 
 .deck.is-carousel .tcard {
