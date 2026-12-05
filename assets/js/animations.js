@@ -9,6 +9,7 @@
  *   titles()         section titles rise word by word out of masks
  *   rows()           list rows: hairline draws across, content rises in
  *   aboutWords()     the about statement lights up word by word while scrolling
+ *   reviewStars()    the review's five stars pop in one by one
  *   header()         hide-on-scroll header
  */
 (function () {
@@ -44,6 +45,7 @@
         titles(fx);
         rows(fx);
         aboutWords(fx);
+        reviewStars(fx);
         reveals(fx);
         footer(fx);
 
@@ -308,6 +310,22 @@
             ease: 'none',
             stagger: 0.1,
             scrollTrigger: { trigger: el, start: 'top 85%', end: 'bottom 45%', scrub: true },
+        });
+    }
+
+    // the five review stars pop in one after another
+    function reviewStars({ gsap }) {
+        const stars = gsap.utils.toArray('.review-stars span');
+        if (!stars.length) return;
+        gsap.from(stars, {
+            scale: 0,
+            rotate: -45,
+            autoAlpha: 0,
+            duration: 0.9,
+            ease: 'back.out(2.6)',
+            stagger: 0.12,
+            clearProps: 'transform', // hand the transform back to the CSS hover wiggle
+            scrollTrigger: { trigger: '.review-stars', start: 'clamp(top 85%)', once: true },
         });
     }
 

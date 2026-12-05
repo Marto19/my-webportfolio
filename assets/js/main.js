@@ -80,7 +80,7 @@
         } catch (err) {
             console.error('[animations]', err);
             root.classList.remove('js-anim');
-            gsap.set('[data-hero], [data-reveal], [data-row-part], [data-row-rise], .row-line, .contact-row, .contact-links, .tcard', { clearProps: 'all' });
+            gsap.set('[data-hero], [data-reveal], [data-row-part], [data-row-rise], .row-line, .contact-row, .contact-links, .tcard, .review-stars span', { clearProps: 'all' });
             if (overlay) overlay.setRevealed();
             return;
         }
